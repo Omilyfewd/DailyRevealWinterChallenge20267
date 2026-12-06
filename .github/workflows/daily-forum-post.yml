@@ -1,1 +1,29 @@
+name: Create Daily Forum Challenge Post
 
+on:
+  schedule:
+    # Runs daily at 08:00 UTC (Midnight PST)
+    - cron: '0 8 * * *'
+  workflow_dispatch:
+
+jobs:
+  create-forum-post:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create Daily Thread in Forum Channel
+        env:
+          BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          FORUM_CHANNEL_ID: ${{ secrets.DISCORD_FORUM_CHANNEL_ID }}
+        run: |
+          DATE_LABEL=$(TZ="America/Los_Angeles" date +"%B %-d, %Y")
+          POST_TITLE="❄️ Daily Challenge — ${DATE_LABEL}"
+
+          curl -s -X POST "https://discord.com/api/v10/channels/${FORUM_CHANNEL_ID}/threads" \
+            -H "Authorization: Bot ${BOT_TOKEN}" \
+            -H "Content-Type: application/json" \
+            -d "{
+              \"name\": \"${POST_TITLE}\",
+              \"message\": {
+                \"content\": \"🎯 **${POST_TITLE}** is now open! Reply in this thread with your text or MP4 submission, and react to other entries.\"
+              }
+            }"
