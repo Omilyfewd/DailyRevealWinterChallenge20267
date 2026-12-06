@@ -12,3 +12,10 @@
 
 pkg/
 src/
+
+# Local environment and database files
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite3
