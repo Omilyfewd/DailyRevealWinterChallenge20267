@@ -1,0 +1,184 @@
+name: Scrape Daily Thread Messages and Award Credits
+
+on:
+  schedule:
+    # Runs daily at 07:50 UTC (11:50 PM PST, right before the next day's thread opens)
+    - cron: '50 7 * * *'
+  workflow_dispatch:
+    inputs:
+      challenge_date:
+        description: 'Optional YYYY-MM-DD date to scrape (defaults to today in America/Los_Angeles)'
+        required: false
+        type: string
+
+jobs:
+  scrape-messages:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch Discord Thread Messages & Upsert to Supabase
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          BOT_USER_ID: "1579055624413651045"
+          TARGET_DATE: ${{ github.event.inputs.challenge_date }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+
+          DISCORD_TOKEN = os.environ["DISCORD_BOT_TOKEN"].strip()
+          SUPABASE_URL = os.environ["SUPABASE_URL"].strip().rstrip("/")
+          SUPABASE_KEY = os.environ["SUPABASE_SERVICE_ROLE_KEY"].strip()
+          BOT_USER_ID = os.environ["BOT_USER_ID"].strip()
+
+          target_date = os.environ.get("TARGET_DATE", "").strip()
+          if not target_date:
+              target_date = datetime.now(ZoneInfo("America/Los_Angeles")).strftime("%Y-%m-%d")
+
+          def http_json(url, method="GET", headers=None, payload=None):
+              req_headers = headers or {}
+              data = None
+              if payload is not None:
+                  data = json.dumps(payload).encode("utf-8")
+                  req_headers["Content-Type"] = "application/json"
+              req = urllib.request.Request(url, data=data, headers=req_headers, method=method)
+              try:
+                  with urllib.request.urlopen(req) as resp:
+                      body = resp.read().decode("utf-8")
+                      return json.loads(body) if body else None
+              except urllib.error.HTTPError as e:
+                  err_body = e.read().decode("utf-8", errors="replace")
+                  raise RuntimeError(f"HTTP {e.code} on {url}: {err_body}") from e
+
+          sb_headers = {
+              "apikey": SUPABASE_KEY,
+              "Prefer": "resolution=merge-duplicates",
+          }
+          discord_headers = {
+              "Authorization": f"Bot {DISCORD_TOKEN}",
+              "User-Agent": "CoCTrackerBotScraper/1.0",
+          }
+
+          # 1. Look up the thread_id for target_date in challenge_threads
+          threads = http_json(
+              f"{SUPABASE_URL}/rest/v1/challenge_threads?challenge_date=eq.{urllib.parse.quote(target_date)}&select=challenge_date,thread_id",
+              headers={"apikey": SUPABASE_KEY},
+          )
+          if not threads:
+              print(f"No thread found in challenge_threads for {target_date}. Exiting.")
+              raise SystemExit(0)
+
+          thread_id = threads[0]["thread_id"]
+          print(f"Scraping thread {thread_id} for challenge_date {target_date}...")
+
+          # 2. Fetch all messages in the Discord thread (paginating backwards via ?before=)
+          all_messages = []
+          before_id = None
+          while True:
+              query = "?limit=100" + (f"&before={before_id}" if before_id else "")
+              batch = http_json(
+                  f"https://discord.com/api/v10/channels/{thread_id}/messages{query}",
+                  headers=discord_headers,
+              )
+              if not batch:
+                  break
+              all_messages.extend(batch)
+              if len(batch) < 100:
+                  break
+              before_id = batch[-1]["id"]
+
+          # Process oldest-to-newest so the earliest valid message gets recorded first
+          all_messages.reverse()
+          print(f"Fetched {len(all_messages)} total messages from Discord.")
+
+          # 3. Extract sender snowflake ID and mentioned user snowflake IDs
+          message_rows = []
+          for msg in all_messages:
+              author = msg.get("author") or {}
+              if author.get("bot"):
+                  continue
+              mentioned_ids = [
+                  str(m["id"]) for m in (msg.get("mentions") or []) if m.get("id")
+              ]
+              message_rows.append({
+                  "message_id": str(msg["id"]),
+                  "challenge_date": target_date,
+                  "thread_id": str(thread_id),
+                  "sender_id": str(author["id"]),
+                  "sender_username": author.get("username"),
+                  "mentioned_user_ids": mentioned_ids,
+                  "content": msg.get("content") or "",
+                  "has_attachment": bool(msg.get("attachments")),
+                  "posted_at": msg["timestamp"],
+              })
+
+          if message_rows:
+              http_json(
+                  f"{SUPABASE_URL}/rest/v1/thread_messages?on_conflict=message_id",
+                  method="POST",
+                  headers=sb_headers,
+                  payload=message_rows,
+              )
+              print(f"Upserted {len(message_rows)} user messages into thread_messages.")
+          else:
+              print("No non-bot messages to upsert.")
+              raise SystemExit(0)
+
+          # 4. Load active pairings and registered participant IDs to award daily_credits
+          participants = http_json(
+              f"{SUPABASE_URL}/rest/v1/participants?select=discord_user_id",
+              headers={"apikey": SUPABASE_KEY},
+          )
+          valid_users = {row["discord_user_id"] for row in (participants or [])}
+
+          pairings = http_json(
+              f"{SUPABASE_URL}/rest/v1/pairings?active=eq.true&select=user_a_id,user_b_id",
+              headers={"apikey": SUPABASE_KEY},
+          )
+          partner_map = {}
+          for p in (pairings or []):
+              a, b = p["user_a_id"], p["user_b_id"]
+              partner_map[a] = b
+              partner_map[b] = a
+
+          credit_rows_by_user = {}
+          for row in message_rows:
+              sender = row["sender_id"]
+              mentions = set(row["mentioned_user_ids"])
+              partner = partner_map.get(sender)
+
+              if (
+                  sender in valid_users
+                  and partner in valid_users
+                  and BOT_USER_ID in mentions
+                  and partner in mentions
+              ):
+                  for uid in (sender, partner):
+                      if uid not in credit_rows_by_user:
+                          credit_rows_by_user[uid] = {
+                              "challenge_date": target_date,
+                              "discord_user_id": uid,
+                              "credited_via_poster_id": sender,
+                              "source_message_id": row["message_id"],
+                          }
+
+          if credit_rows_by_user:
+              http_json(
+                  f"{SUPABASE_URL}/rest/v1/daily_credits?on_conflict=challenge_date,discord_user_id",
+                  method="POST",
+                  headers={
+                      "apikey": SUPABASE_KEY,
+                      "Prefer": "resolution=ignore-duplicates",
+                  },
+                  payload=list(credit_rows_by_user.values()),
+              )
+              print(f"Awarded credits for {len(credit_rows_by_user)} users on {target_date}.")
+          else:
+              print("No messages matched both bot ping + registered partner ping.")
+          PY
