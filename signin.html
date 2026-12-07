@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign in · Daily Door</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23d64550%22%2F%3E%3Crect%20x%3D%229%22%20y%3D%226%22%20width%3D%2214%22%20height%3D%2220%22%20rx%3D%222%22%20fill%3D%22%23f8d477%22%2F%3E%3Ccircle%20cx%3D%2219%22%20cy%3D%2217%22%20r%3D%221.7%22%20fill%3D%22%23d64550%22%2F%3E%3C%2Fsvg%3E">
+<style>
+  :root {
+    --bg: #0f1226;
+    --bg-soft: #1a1f3d;
+    --card: #ffffff;
+    --text: #1b1e34;
+    --muted: #6b7089;
+    --accent: #d64550;
+    --accent-2: #f0a202;
+    --line: #d9dcea;
+    --danger: #97242d;
+    --danger-bg: #fdeeee;
+    --success: #176b45;
+    --success-bg: #edf9f2;
+  }
+
+  * { box-sizing: border-box; }
+
+  html,
+  body {
+    min-height: 100%;
+    margin: 0;
+  }
+
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    background:
+      radial-gradient(circle at 15% 15%, rgba(214, 69, 80, 0.28), transparent 45%),
+      radial-gradient(circle at 85% 10%, rgba(240, 162, 2, 0.22), transparent 40%),
+      linear-gradient(160deg, var(--bg) 0%, var(--bg-soft) 100%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  .auth-shell {
+    width: 100%;
+    max-width: 460px;
+  }
+
+  .auth-card {
+    overflow: hidden;
+    border-radius: 20px;
+    background: var(--card);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+    animation: rise 0.5s ease both;
+  }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .auth-header {
+    padding: 28px 26px 22px;
+    color: #fff;
+    text-align: center;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+  }
+
+  .auth-header h1 {
+    margin: 0 0 7px;
+    font-size: 1.55rem;
+    line-height: 1.2;
+  }
+
+  .auth-header p {
+    margin: 0;
+    opacity: 0.92;
+    line-height: 1.5;
+  }
+
+  .auth-form {
+    padding: 26px;
+  }
+
+  .field {
+    margin-bottom: 20px;
+  }
+
+  .field label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 0.92rem;
+    font-weight: 700;
+  }
+
+  .field input {
+    width: 100%;
+    height: 46px;
+    padding: 0 13px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--text);
+    font: inherit;
+  }
+
+  .field input:hover:not(:disabled) {
+    border-color: #b9bed6;
+  }
+
+  .field input:focus-visible {
+    border-color: var(--accent);
+    outline: 3px solid rgba(214, 69, 80, 0.2);
+    outline-offset: 1px;
+  }
+
+  .field input:disabled {
+    cursor: wait;
+    opacity: 0.7;
+  }
+
+  .password-control {
+    position: relative;
+  }
+
+  .password-control input {
+    padding-right: 72px;
+  }
+
+  .password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    min-width: 54px;
+    min-height: 34px;
+    padding: 4px 8px;
+    transform: translateY(-50%);
+    border: 0;
+    border-radius: 7px;
+    background: #f2f3fa;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .password-toggle:hover:not(:disabled) {
+    background: #e7e9f3;
+    color: var(--text);
+  }
+
+  .password-toggle:focus-visible,
+  .submit-button:focus-visible,
+  .back-link:focus-visible {
+    outline: 3px solid rgba(240, 162, 2, 0.75);
+    outline-offset: 2px;
+  }
+
+  .password-toggle:disabled {
+    cursor: wait;
+    opacity: 0.6;
+  }
+
+  .submit-button {
+    width: 100%;
+    min-height: 48px;
+    padding: 11px 20px;
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: filter 0.15s ease, transform 0.15s ease;
+  }
+
+  .submit-button:hover:not(:disabled) {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+  }
+
+  .submit-button:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .submit-button:disabled {
+    cursor: wait;
+    opacity: 0.65;
+  }
+
+  .form-status {
+    min-height: 24px;
+    margin: 14px 0 0;
+    border-radius: 9px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  .form-status:not(:empty) {
+    padding: 9px 11px;
+  }
+
+  .form-status[data-state="pending"] {
+    background: #f2f3fa;
+    color: var(--muted);
+  }
+
+  .form-status[data-state="error"] {
+    border: 1px solid #f2c4c4;
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+
+  .form-status[data-state="success"] {
+    background: var(--success-bg);
+    color: var(--success);
+  }
+
+  .auth-footer {
+    padding: 17px 26px 20px;
+    border-top: 1px solid #eceef6;
+    background: #fafbfe;
+    text-align: center;
+  }
+
+  .back-link {
+    color: var(--accent);
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .back-link:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 420px) {
+    .auth-header { padding: 24px 20px 20px; }
+    .auth-form { padding: 22px 20px; }
+    .auth-footer { padding: 16px 20px 18px; }
+    .auth-header h1 { font-size: 1.35rem; }
+  }
+</style>
+</head>
+<body>
+  <main class="auth-shell">
+    <section class="auth-card" aria-labelledby="signInTitle">
+      <header class="auth-header">
+        <h1 id="signInTitle">Welcome back</h1>
+        <p>Sign in to open today’s challenge.</p>
+      </header>
+
+      <!--
+        The endpoint should accept an email/password JSON request and establish
+        an HttpOnly session cookie on success. Without JavaScript, this form
+        falls back to a normal POST to the same endpoint.
+      -->
+      <form
+        class="auth-form"
+        id="signInForm"
+        action="./api/sign-in"
+        method="post"
+        aria-describedby="signInStatus"
+      >
+        <div class="field">
+          <label for="signInEmail">Email address</label>
+          <input
+            id="signInEmail"
+            name="email"
+            type="email"
+            inputmode="email"
+            autocomplete="username"
+            spellcheck="false"
+            required
+          >
+        </div>
+
+        <div class="field">
+          <label for="signInPassword">Password</label>
+          <div class="password-control">
+            <input
+              id="signInPassword"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required
+            >
+            <button
+              class="password-toggle"
+              id="passwordToggle"
+              type="button"
+              aria-controls="signInPassword"
+              aria-label="Show password"
+              aria-pressed="false"
+            >Show</button>
+          </div>
+        </div>
+
+        <button class="submit-button" id="submitButton" type="submit">Sign in</button>
+
+        <p
+          class="form-status"
+          id="signInStatus"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        ></p>
+      </form>
+
+      <footer class="auth-footer">
+        <a class="back-link" href="./index.html">&larr; Back to Daily Door</a>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const form = document.getElementById('signInForm');
+      const emailInput = document.getElementById('signInEmail');
+      const passwordInput = document.getElementById('signInPassword');
+      const passwordToggle = document.getElementById('passwordToggle');
+      const submitButton = document.getElementById('submitButton');
+      const status = document.getElementById('signInStatus');
+
+      const REQUEST_TIMEOUT_MS = 15000;
+      let isSubmitting = false;
+
+      function setStatus(message, state) {
+        status.textContent = message;
+        if (state) {
+          status.dataset.state = state;
+        } else {
+          delete status.dataset.state;
+        }
+      }
+
+      function setSubmitting(submitting) {
+        isSubmitting = submitting;
+        form.setAttribute('aria-busy', String(submitting));
+        emailInput.disabled = submitting;
+        passwordInput.disabled = submitting;
+        passwordToggle.disabled = submitting;
+        submitButton.disabled = submitting;
+        submitButton.textContent = submitting ? 'Signing in…' : 'Sign in';
+      }
+
+      function getRedirectTarget() {
+        const fallback = new URL('./index.html', document.baseURI).href;
+        const requested = new URLSearchParams(window.location.search).get('next');
+        if (!requested) return fallback;
+
+        try {
+          const projectRoot = new URL('./', document.baseURI);
+          const target = new URL(requested, document.baseURI);
+          const isSameProject = target.origin === projectRoot.origin &&
+            target.href.startsWith(projectRoot.href);
+          return isSameProject ? target.href : fallback;
+        } catch (error) {
+          return fallback;
+        }
+      }
+
+      function getErrorMessage(statusCode) {
+        if (statusCode === 401 || statusCode === 403) {
+          return 'The email or password is incorrect.';
+        }
+        if (statusCode === 429) {
+          return 'Too many sign-in attempts. Please wait a moment and try again.';
+        }
+        if (statusCode === 404) {
+          return 'The sign-in service is not configured yet.';
+        }
+        if (statusCode >= 500) {
+          return 'The sign-in service is temporarily unavailable. Please try again later.';
+        }
+        return 'We could not sign you in. Check your details and try again.';
+      }
+
+      async function readJson(response) {
+        const text = await response.text();
+        if (!text) return null;
+        try {
+          return JSON.parse(text);
+        } catch (error) {
+          return null;
+        }
+      }
+
+      form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+
+        if (isSubmitting) return;
+        if (!form.reportValidity()) return;
+
+        setSubmitting(true);
+        setStatus('Signing in…', 'pending');
+
+        const controller = new AbortController();
+        const timeoutId = window.setTimeout(function () {
+          controller.abort();
+        }, REQUEST_TIMEOUT_MS);
+        let navigating = false;
+
+        try {
+          const response = await fetch(form.action, {
+            method: 'POST',
+            headers: {
+              'Accept': 'application/json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              email: emailInput.value.trim(),
+              password: passwordInput.value
+            }),
+            credentials: 'same-origin',
+            signal: controller.signal
+          });
+
+          await readJson(response);
+
+          if (!response.ok) {
+            const message = getErrorMessage(response.status);
+            setStatus(message, 'error');
+            passwordInput.focus();
+            return;
+          }
+
+          navigating = true;
+          passwordInput.value = '';
+          setStatus('Signed in. Redirecting…', 'success');
+          window.location.assign(getRedirectTarget());
+        } catch (error) {
+          if (error && error.name === 'AbortError') {
+            setStatus('The sign-in request took too long. Please try again.', 'error');
+          } else {
+            setStatus('We could not reach the sign-in service. Please try again.', 'error');
+          }
+          passwordInput.focus();
+        } finally {
+          window.clearTimeout(timeoutId);
+          if (!navigating) setSubmitting(false);
+        }
+      });
+
+      passwordToggle.addEventListener('click', function () {
+        const showingPassword = passwordInput.type === 'text';
+        passwordInput.type = showingPassword ? 'password' : 'text';
+        passwordToggle.textContent = showingPassword ? 'Show' : 'Hide';
+        passwordToggle.setAttribute('aria-label', showingPassword ? 'Show password' : 'Hide password');
+        passwordToggle.setAttribute('aria-pressed', String(!showingPassword));
+      });
+    })();
+  </script>
+</body>
+</html>
