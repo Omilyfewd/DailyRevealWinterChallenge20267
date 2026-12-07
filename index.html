@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Daily Door</title>
+<title>Pursuit Calendar</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23d64550%22%2F%3E%3Crect%20x%3D%229%22%20y%3D%226%22%20width%3D%2214%22%20height%3D%2220%22%20rx%3D%222%22%20fill%3D%22%23f8d477%22%2F%3E%3Ccircle%20cx%3D%2219%22%20cy%3D%2217%22%20r%3D%221.7%22%20fill%3D%22%23d64550%22%2F%3E%3C%2Fsvg%3E">
 <style>
   :root {
@@ -397,7 +397,7 @@
         href="https://discord.com/channels/1577957361786687539/1579293847199027200"
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Open the Daily Door Discord channel (opens in a new tab)"
+        aria-label="Open the Pursuit Calendar Discord channel (opens in a new tab)"
       >Open Discord</a>
     </div>
 
@@ -607,7 +607,7 @@
 
     const value = String(raw).trim();
     if (!isValidDateString(value)) {
-      console.warn(`[daily-door] Ignoring invalid ?date=${raw}. Expected YYYY-MM-DD.`);
+      console.warn(`[pursuit-calendar] Ignoring invalid ?date=${raw}. Expected YYYY-MM-DD.`);
       return null;
     }
     return value;
@@ -720,20 +720,20 @@
         (isFile
           ? 'Browsers block <code>fetch()</code> on <code>file://</code> pages. Serve the folder over HTTP, for example:<br><code>python -m http.server 8000</code><br>then open <code>http://localhost:8000/</code>'
           : 'Check that <code>days.json</code> exists and is served as valid JSON.'));
-      document.title = 'Daily Door';
+      document.title = 'Pursuit Calendar';
       return;
     }
 
     if (!state.days) {
       showStatus('loading', 'Loading today&#8217;s entry&#8230;');
-      document.title = 'Daily Door';
+      document.title = 'Pursuit Calendar';
       return;
     }
 
     const fallback = state.days._default || {};
     const entry = state.days[shown] || fallback;
 
-    els.title.textContent = entry.title || fallback.title || 'Daily Door';
+    els.title.textContent = entry.title || fallback.title || 'Pursuit Calendar';
     els.message.textContent = entry.text || entry.message || fallback.text || '';
 
     // --- image ---
@@ -778,7 +778,7 @@
       els.link.hidden = true;
     }
 
-    document.title = `${entry.title || fallback.title || 'Daily Door'} · Daily Door`;
+    document.title = `${entry.title || fallback.title || 'Pursuit Calendar'} · Pursuit Calendar`;
   }
 
   // Sets the preview date (null clears the override) and re-renders.
@@ -805,7 +805,7 @@
         state.loadError = null;
       })
       .catch(function (err) {
-        console.error('[daily-door] Failed to load ' + DATA_URL, err);
+        console.error('[pursuit-calendar] Failed to load ' + DATA_URL, err);
         state.days = null;
         state.loadError = err;
       });

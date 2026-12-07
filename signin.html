@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sign in · Daily Door</title>
+<title>Sign in · Pursuit Calendar</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23d64550%22%2F%3E%3Crect%20x%3D%229%22%20y%3D%226%22%20width%3D%2214%22%20height%3D%2220%22%20rx%3D%222%22%20fill%3D%22%23f8d477%22%2F%3E%3Ccircle%20cx%3D%2219%22%20cy%3D%2217%22%20r%3D%221.7%22%20fill%3D%22%23d64550%22%2F%3E%3C%2Fsvg%3E">
 <style>
   :root {
@@ -120,47 +120,10 @@
     opacity: 0.7;
   }
 
-  .password-control {
-    position: relative;
-  }
-
-  .password-control input {
-    padding-right: 72px;
-  }
-
-  .password-toggle {
-    position: absolute;
-    top: 50%;
-    right: 8px;
-    min-width: 54px;
-    min-height: 34px;
-    padding: 4px 8px;
-    transform: translateY(-50%);
-    border: 0;
-    border-radius: 7px;
-    background: #f2f3fa;
-    color: var(--muted);
-    font: inherit;
-    font-size: 0.82rem;
-    font-weight: 700;
-    cursor: pointer;
-  }
-
-  .password-toggle:hover:not(:disabled) {
-    background: #e7e9f3;
-    color: var(--text);
-  }
-
-  .password-toggle:focus-visible,
   .submit-button:focus-visible,
   .back-link:focus-visible {
     outline: 3px solid rgba(240, 162, 2, 0.75);
     outline-offset: 2px;
-  }
-
-  .password-toggle:disabled {
-    cursor: wait;
-    opacity: 0.6;
   }
 
   .submit-button {
@@ -255,9 +218,10 @@
       </header>
 
       <!--
-        The endpoint should accept an email/password JSON request and establish
-        an HttpOnly session cookie on success. Without JavaScript, this form
-        falls back to a normal POST to the same endpoint.
+        The endpoint should accept a Discord username or email address in the
+        discord_or_email field and establish an HttpOnly session cookie on
+        success. Without JavaScript, this form falls back to a normal POST to
+        the same endpoint.
       -->
       <form
         class="auth-form"
@@ -267,37 +231,16 @@
         aria-describedby="signInStatus"
       >
         <div class="field">
-          <label for="signInEmail">Email address</label>
+          <label for="signInIdentifier">Discord username or email</label>
           <input
-            id="signInEmail"
-            name="email"
-            type="email"
-            inputmode="email"
+            id="signInIdentifier"
+            name="discord_or_email"
+            type="text"
             autocomplete="username"
+            autocapitalize="none"
             spellcheck="false"
             required
           >
-        </div>
-
-        <div class="field">
-          <label for="signInPassword">Password</label>
-          <div class="password-control">
-            <input
-              id="signInPassword"
-              name="password"
-              type="password"
-              autocomplete="current-password"
-              required
-            >
-            <button
-              class="password-toggle"
-              id="passwordToggle"
-              type="button"
-              aria-controls="signInPassword"
-              aria-label="Show password"
-              aria-pressed="false"
-            >Show</button>
-          </div>
         </div>
 
         <button class="submit-button" id="submitButton" type="submit">Sign in</button>
@@ -312,7 +255,7 @@
       </form>
 
       <footer class="auth-footer">
-        <a class="back-link" href="./index.html">&larr; Back to Daily Door</a>
+        <a class="back-link" href="./index.html">&larr; Back to Pursuit Calendar</a>
       </footer>
     </section>
   </main>
@@ -322,9 +265,7 @@
       'use strict';
 
       const form = document.getElementById('signInForm');
-      const emailInput = document.getElementById('signInEmail');
-      const passwordInput = document.getElementById('signInPassword');
-      const passwordToggle = document.getElementById('passwordToggle');
+      const identifierInput = document.getElementById('signInIdentifier');
       const submitButton = document.getElementById('submitButton');
       const status = document.getElementById('signInStatus');
 
@@ -343,9 +284,7 @@
       function setSubmitting(submitting) {
         isSubmitting = submitting;
         form.setAttribute('aria-busy', String(submitting));
-        emailInput.disabled = submitting;
-        passwordInput.disabled = submitting;
-        passwordToggle.disabled = submitting;
+        identifierInput.disabled = submitting;
         submitButton.disabled = submitting;
         submitButton.textContent = submitting ? 'Signing in…' : 'Sign in';
       }
@@ -368,7 +307,7 @@
 
       function getErrorMessage(statusCode) {
         if (statusCode === 401 || statusCode === 403) {
-          return 'The email or password is incorrect.';
+          return 'We could not find an account for that Discord username or email.';
         }
         if (statusCode === 429) {
           return 'Too many sign-in attempts. Please wait a moment and try again.';
@@ -415,8 +354,7 @@
               'Content-Type': 'application/json'
             },
             body: JSON.stringify({
-              email: emailInput.value.trim(),
-              password: passwordInput.value
+              discord_or_email: identifierInput.value.trim()
             }),
             credentials: 'same-origin',
             signal: controller.signal
@@ -427,12 +365,11 @@
           if (!response.ok) {
             const message = getErrorMessage(response.status);
             setStatus(message, 'error');
-            passwordInput.focus();
+            identifierInput.focus();
             return;
           }
 
           navigating = true;
-          passwordInput.value = '';
           setStatus('Signed in. Redirecting…', 'success');
           window.location.assign(getRedirectTarget());
         } catch (error) {
@@ -441,19 +378,11 @@
           } else {
             setStatus('We could not reach the sign-in service. Please try again.', 'error');
           }
-          passwordInput.focus();
+          identifierInput.focus();
         } finally {
           window.clearTimeout(timeoutId);
           if (!navigating) setSubmitting(false);
         }
-      });
-
-      passwordToggle.addEventListener('click', function () {
-        const showingPassword = passwordInput.type === 'text';
-        passwordInput.type = showingPassword ? 'password' : 'text';
-        passwordToggle.textContent = showingPassword ? 'Show' : 'Hide';
-        passwordToggle.setAttribute('aria-label', showingPassword ? 'Show password' : 'Hide password');
-        passwordToggle.setAttribute('aria-pressed', String(!showingPassword));
       });
     })();
   </script>

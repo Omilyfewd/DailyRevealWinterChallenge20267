@@ -27,7 +27,7 @@ INSERT INTO public.daily_challenges (
 VALUES
     (
         DATE '2026-12-02',
-        'Welcome to the Daily Door',
+        'Welcome to the Pursuit Calendar',
         'This is your first day. Come back tomorrow to reveal what lies behind the next door.',
         'filler.png',
         'https://www.example.com/',
