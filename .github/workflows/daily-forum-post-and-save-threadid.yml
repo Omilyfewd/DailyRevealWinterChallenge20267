@@ -44,15 +44,20 @@ jobs:
           echo "Created Discord thread: ${THREAD_ID} for ${CHALLENGE_DATE}"
 
           # 3. Save (or update) the mapping in Supabase challenge_threads
-          curl -sS -f -X POST "${SUPABASE_URL}/rest/v1/challenge_threads?on_conflict=challenge_date" \
+          HTTP_CODE=$(curl -sS -o /tmp/supabase_resp.txt -w "%{http_code}" \
+            -X POST "${SUPABASE_URL}/rest/v1/challenge_threads?on_conflict=challenge_date" \
             -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
-            -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
             -H "Content-Type: application/json" \
             -H "Prefer: resolution=merge-duplicates" \
             -d "{
               \"challenge_date\": \"${CHALLENGE_DATE}\",
               \"forum_channel_id\": \"${FORUM_CHANNEL_ID}\",
               \"thread_id\": \"${THREAD_ID}\"
-            }"
+            }")
+
+          if [ "${HTTP_CODE}" -lt 200 ] || [ "${HTTP_CODE}" -ge 300 ]; then
+            echo "Supabase error (HTTP ${HTTP_CODE}): $(cat /tmp/supabase_resp.txt)"
+            exit 1
+          fi
 
           echo "Saved thread ${THREAD_ID} to Supabase challenge_threads."
