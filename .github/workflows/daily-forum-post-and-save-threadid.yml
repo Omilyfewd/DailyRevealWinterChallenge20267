@@ -1,0 +1,58 @@
+name: Create Daily Forum Challenge Post
+
+on:
+  schedule:
+    # Runs daily at 08:00 UTC (Midnight PST)
+    - cron: '0 8 * * *'
+  workflow_dispatch:
+
+jobs:
+  create-forum-post:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create Daily Thread and Save to Supabase
+        env:
+          BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          FORUM_CHANNEL_ID: ${{ secrets.DISCORD_FORUM_CHANNEL_ID }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          set -euo pipefail
+
+          # Format both the display title and the YYYY-MM-DD date for Postgres
+          DATE_LABEL=$(TZ="America/Los_Angeles" date +"%B %-d, %Y")
+          CHALLENGE_DATE=$(TZ="America/Los_Angeles" date +"%Y-%m-%d")
+          POST_TITLE="❄️ Daily Challenge — ${DATE_LABEL}"
+
+          # 1. Create the forum thread in Discord and capture the JSON response
+          DISCORD_RESPONSE=$(curl -sS -X POST "https://discord.com/api/v10/channels/${FORUM_CHANNEL_ID}/threads" \
+            -H "Authorization: Bot ${BOT_TOKEN}" \
+            -H "Content-Type: application/json" \
+            -d "{
+              \"name\": \"${POST_TITLE}\",
+              \"message\": {
+                \"content\": \"🎯 **${POST_TITLE}** is now open! Reply in this thread with your text or MP4 submission, and react to other entries.\"
+              }
+            }")
+
+          # 2. Extract the new thread_id using jq
+          THREAD_ID=$(echo "${DISCORD_RESPONSE}" | jq -r '.id // empty')
+          if [ -z "${THREAD_ID}" ]; then
+            echo "Failed to create Discord thread. Response: ${DISCORD_RESPONSE}"
+            exit 1
+          fi
+          echo "Created Discord thread: ${THREAD_ID} for ${CHALLENGE_DATE}"
+
+          # 3. Save (or update) the mapping in Supabase challenge_threads
+          curl -sS -f -X POST "${SUPABASE_URL}/rest/v1/challenge_threads?on_conflict=challenge_date" \
+            -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
+            -H "Content-Type: application/json" \
+            -H "Prefer: resolution=merge-duplicates" \
+            -d "{
+              \"challenge_date\": \"${CHALLENGE_DATE}\",
+              \"forum_channel_id\": \"${FORUM_CHANNEL_ID}\",
+              \"thread_id\": \"${THREAD_ID}\"
+            }"
+
+          echo "Saved thread ${THREAD_ID} to Supabase challenge_threads."
