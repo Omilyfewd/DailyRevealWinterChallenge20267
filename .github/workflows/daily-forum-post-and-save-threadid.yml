@@ -2,7 +2,7 @@ name: Create Daily Forum Challenge Post
 
 on:
   schedule:
-    # Runs daily at 10:55 UTC (Midnight PST)
+    # Runs daily at 10:55 UTC (2:55 PST)
     - cron: '55 10 * * 1-5'
   workflow_dispatch:
 
