@@ -127,43 +127,39 @@ jobs:
               print("No non-bot messages to upsert.")
               raise SystemExit(0)
 
-          # 4. Load active pairings and registered participant IDs to award daily_credits
+          # 4. Load registered participant IDs to award daily_credits
           participants = http_json(
               f"{SUPABASE_URL}/rest/v1/participants?select=discord_user_id",
               headers={"apikey": SUPABASE_KEY},
           )
           valid_users = {row["discord_user_id"] for row in (participants or [])}
 
-          pairings = http_json(
-              f"{SUPABASE_URL}/rest/v1/pairings?active=eq.true&select=user_a_id,user_b_id",
-              headers={"apikey": SUPABASE_KEY},
-          )
-          partner_map = {}
-          for p in (pairings or []):
-              a, b = p["user_a_id"], p["user_b_id"]
-              partner_map[a] = b
-              partner_map[b] = a
-
           credit_rows_by_user = {}
           for row in message_rows:
               sender = row["sender_id"]
               mentions = set(row["mentioned_user_ids"])
-              partner = partner_map.get(sender)
 
-              if (
-                  sender in valid_users
-                  and partner in valid_users
-                  and BOT_USER_ID in mentions
-                  and partner in mentions
-              ):
-                  for uid in (sender, partner):
-                      if uid not in credit_rows_by_user:
-                          credit_rows_by_user[uid] = {
-                              "challenge_date": target_date,
-                              "discord_user_id": uid,
-                              "credited_via_poster_id": sender,
-                              "source_message_id": row["message_id"],
-                          }
+              # Must ping the bot to earn any credit
+              if BOT_USER_ID not in mentions or sender not in valid_users:
+                  continue
+
+              # Sender earns credit for this challenge_date
+              recipients = {sender}
+
+              # Any OTHER registered participant pinged in the same message also earns credit
+              for mentioned_id in mentions:
+                  if mentioned_id != BOT_USER_ID and mentioned_id != sender and mentioned_id in valid_users:
+                      recipients.add(mentioned_id)
+
+              # Deduplicate by user within this challenge_date (keeps earliest qualifying message)
+              for uid in recipients:
+                  if uid not in credit_rows_by_user:
+                      credit_rows_by_user[uid] = {
+                          "challenge_date": target_date,
+                          "discord_user_id": uid,
+                          "credited_via_poster_id": sender,
+                          "source_message_id": row["message_id"],
+                      }
 
           if credit_rows_by_user:
               http_json(
@@ -177,5 +173,4 @@ jobs:
               )
               print(f"Awarded credits for {len(credit_rows_by_user)} users on {target_date}.")
           else:
-              print("No messages matched both bot ping + registered partner ping.")
-          PY
+              print("No qualifying messages found (must ping the bot).")
