@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pursuit Calendar</title>
+<title>Winter Challenge</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23d64550%22%2F%3E%3Crect%20x%3D%229%22%20y%3D%226%22%20width%3D%2214%22%20height%3D%2220%22%20rx%3D%222%22%20fill%3D%22%23f8d477%22%2F%3E%3Ccircle%20cx%3D%2219%22%20cy%3D%2217%22%20r%3D%221.7%22%20fill%3D%22%23d64550%22%2F%3E%3C%2Fsvg%3E">
 <style>
   :root {
@@ -76,6 +76,23 @@
     background: var(--gradient);
   }
 
+  .hub-header {
+    padding: 28px 26px 22px;
+  }
+
+  .challenge-header {
+    padding: 18px 26px 22px;
+  }
+
+  .header-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0 0 8px;
+    text-align: left;
+  }
+
   .greeting {
     margin: 0 0 6px;
     font-size: 1.5rem;
@@ -90,11 +107,8 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Shared pill for Sign in / Sign Out in the header's top-right corner. */
+  /* Shared pill for Sign in / Sign Out / back navigation. */
   .header-pill {
-    position: absolute;
-    top: 16px;
-    right: 18px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -109,9 +123,17 @@
     font-weight: 700;
     line-height: 1;
     text-decoration: none;
+    white-space: nowrap;
     cursor: pointer;
     transition: background 0.15s ease, transform 0.15s ease;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Sign in / Sign Out sit in the Calendar Hub header's top-right corner. */
+  .hub-header .header-pill {
+    position: absolute;
+    top: 16px;
+    right: 18px;
   }
 
   .header-pill:hover {
@@ -122,6 +144,21 @@
   .header-pill:focus-visible {
     outline: 3px solid rgba(255, 255, 255, 0.85);
     outline-offset: 2px;
+  }
+
+  .preview-mode-badge {
+    display: inline-block;
+    margin: 10px 0 0;
+    padding: 4px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1.4;
+    text-transform: uppercase;
   }
 
   .card-body {
@@ -165,47 +202,19 @@
     white-space: nowrap;
   }
 
-  .dashboard-partner {
-    margin: 4px 0 0;
-    font-size: 0.85rem;
+  .partner-card {
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
     color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.45;
     overflow-wrap: anywhere;
   }
 
-  /* ---------- preview banner ---------- */
-
-  .preview-badge {
-    display: none;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin: 0 0 16px;
-    padding: 8px 10px 8px 14px;
-    border: 1px solid #fed7aa;
-    border-radius: 10px;
-    background: var(--accent-soft);
-    color: var(--accent-strong);
-    font-size: 0.85rem;
-    line-height: 1.4;
-  }
-
-  .preview-badge.visible { display: flex; }
-
-  .preview-badge button {
-    flex: 0 0 auto;
-    min-height: 48px;
-    padding: 0 12px;
-    border: 1px solid #fdba74;
-    border-radius: 8px;
-    background: #fff;
-    color: var(--accent-strong);
-    font: inherit;
-    font-size: 0.82rem;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  .preview-badge button:hover { background: #fffbeb; }
+  .partner-card p { margin: 0; }
 
   /* ---------- challenge card ---------- */
 
@@ -341,6 +350,15 @@
 
   .btn-secondary:hover { background: #e2e8f0; }
 
+  .btn-primary {
+    border-color: #1e293b;
+    background: #1e293b;
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .btn-primary:hover { background: #0f172a; }
+
   .btn-discord {
     border-color: var(--discord);
     background: var(--discord);
@@ -389,13 +407,11 @@
     font-size: 0.86rem;
   }
 
-  /* ---------- calendar footer ---------- */
+  /* ---------- calendar hub ---------- */
 
-  .card-footer {
-    padding: 18px 26px 22px;
-    border-top: 1px solid var(--line);
-    background: #fff;
-  }
+  .calendar-section { margin: 0; }
+
+  #openTodayBtn { margin-top: 16px; }
 
   .calendar-head {
     display: flex;
@@ -409,12 +425,6 @@
     font-size: 0.95rem;
     font-weight: 700;
     color: var(--text);
-  }
-
-  .calendar-range {
-    font-size: 0.8rem;
-    color: var(--muted);
-    white-space: nowrap;
   }
 
   .calendar-weekdays {
@@ -514,11 +524,11 @@
       min-height: 100vh;
     }
 
-    .card-header { padding: 68px 18px 20px; }
+    .hub-header { padding: 68px 18px 20px; }
+    .challenge-header { padding: 14px 18px 22px; }
     .card-body { padding: 20px 18px; }
-    .card-footer { padding: 18px 18px 24px; }
 
-    .header-pill { top: 12px; right: 12px; }
+    .hub-header .header-pill { top: 12px; right: 12px; }
     .greeting { font-size: 1.35rem; }
     .entry-title { font-size: 1.4rem; }
   }
@@ -532,29 +542,60 @@
 <body>
 
 <div class="wrapper">
-  <main class="card">
-    <header class="card-header">
-      <h1 class="greeting" id="greeting">Hello</h1>
-      <p class="date-line" id="dateLine"></p>
+  <main class="card view" id="calendarView">
+    <header class="card-header hub-header">
+      <h1 class="greeting" id="hubTitle">Winter Challenge</h1>
+      <p class="date-line">Dec 21 &ndash; Jan 13</p>
       <a class="header-pill" id="signInLink" href="./signin.html" hidden>Sign in</a>
       <button type="button" class="header-pill" id="signOutBtn" hidden>Sign Out</button>
     </header>
 
-    <div class="card-body" id="cardBody" aria-live="polite">
-      <p class="preview-badge" id="previewBadge"></p>
-
-      <section class="dashboard" id="dashboard" aria-label="Your participant dashboard" hidden>
+    <div class="card-body hub-body">
+      <section class="dashboard" id="dashboard" aria-label="Your total score" hidden>
         <div class="dashboard-row">
           <p class="dashboard-welcome" id="dashboardWelcome"></p>
           <span class="dashboard-score-pill" id="dashboardScore"></span>
         </div>
-        <p class="dashboard-partner" id="dashboardPartner"></p>
+      </section>
+
+      <section class="calendar-section" aria-labelledby="calendarTitle">
+        <div class="calendar-head">
+          <span class="calendar-title" id="calendarTitle">Challenge Calendar</span>
+        </div>
+        <div class="calendar-weekdays" aria-hidden="true">
+          <span>Mon</span>
+          <span>Tue</span>
+          <span>Wed</span>
+          <span>Thu</span>
+          <span>Fri</span>
+        </div>
+        <div class="calendar-grid" id="calendarGrid" role="group" aria-label="Challenge calendar"></div>
+      </section>
+
+      <button type="button" class="btn btn-primary" id="openTodayBtn">Open Today's Challenge</button>
+    </div>
+  </main>
+
+  <main class="card view" id="challengeView" hidden>
+    <header class="card-header challenge-header">
+      <div class="header-nav">
+        <button type="button" class="header-pill back-pill" id="backToCalendarBtn">&larr; Calendar</button>
+        <a class="header-pill" id="challengeSignInLink" href="./signin.html" hidden>Sign in</a>
+      </div>
+      <h1 class="greeting" id="greeting">Good afternoon</h1>
+      <p class="date-line" id="dateLine"></p>
+      <span class="preview-mode-badge" id="previewModeBadge" hidden>Preview mode</span>
+    </header>
+
+    <div class="card-body" id="cardBody" aria-live="polite">
+      <section class="partner-card" id="partnerCard" aria-label="Partner for this challenge" hidden>
+        <p id="partnerText"></p>
       </section>
 
       <img class="entry-image" id="entryImage" alt="" hidden>
 
       <div class="entry-meta">
-        <p class="eyebrow" id="entryEyebrow">Today's challenge</p>
+        <p class="eyebrow" id="entryEyebrow">TODAY'S CHALLENGE</p>
         <p class="completed-badge" id="completedBadge" hidden>&#10003; Completed</p>
       </div>
 
@@ -577,21 +618,6 @@
       </div>
       <p class="action-feedback" id="copyFeedback" role="status" aria-live="polite"></p>
     </div>
-
-    <footer class="card-footer">
-      <div class="calendar-head">
-        <span class="calendar-title">Challenge Calendar</span>
-        <span class="calendar-range">Dec 21 &ndash; Jan 13</span>
-      </div>
-      <div class="calendar-weekdays" aria-hidden="true">
-        <span>Mon</span>
-        <span>Tue</span>
-        <span>Wed</span>
-        <span>Thu</span>
-        <span>Fri</span>
-      </div>
-      <div class="calendar-grid" id="calendarGrid" role="group" aria-label="Challenge calendar"></div>
-    </footer>
   </main>
 </div>
 
@@ -822,14 +848,6 @@
     });
   }
 
-  function shortDate(dateStr) {
-    const [y, m, d] = dateStr.split('-').map(Number);
-    return new Date(y, m - 1, d).toLocaleDateString(undefined, {
-      month: 'short',
-      day: 'numeric'
-    });
-  }
-
   /* ==================================================================
    * 4. URL STATE
    * ================================================================== */
@@ -852,22 +870,31 @@
     return value;
   }
 
-  // Writes (or removes) the ?date= parameter without reloading.
+  // Builds the URL for a given date without reloading. Passing null
+  // returns to the Calendar Hub (removes ?date=) while preserving
+  // unrelated params such as ?admin=1.
   // NOTE: we deliberately use location.pathname / a search-only URL
   // instead of a relative path. On file:// origins Chrome only allows
-  // replaceState() for URLs pointing at the SAME document, so './x.html'
-  // would throw a SecurityError while location.pathname is accepted.
-  function writeDateParam(dateStr) {
+  // history state changes for URLs pointing at the SAME document, so
+  // './x.html' would throw a SecurityError while location.pathname is accepted.
+  function buildUrlForDate(dateStr) {
     const url = new URL(window.location.href);
     if (dateStr) url.searchParams.set('date', dateStr);
     else url.searchParams.delete('date');
+    return url;
+  }
 
-    const target = url.search || (window.location.pathname + window.location.hash);
-    try {
-      window.history.replaceState(null, '', target);
-    } catch (e) {
-      window.location.href = url.href; // fallback: hard navigation
-    }
+  function urlTarget(url) {
+    return url.search || (window.location.pathname + window.location.hash);
+  }
+
+  // No ?date= means the Calendar Hub. A valid ?date=YYYY-MM-DD opens
+  // that day in the Challenge View.
+  function readRoute() {
+    const date = readDateParam();
+    return date
+      ? { view: 'challenge', date: date }
+      : { view: 'calendar', date: null };
   }
 
   /* ==================================================================
@@ -882,19 +909,40 @@
     pingText: ''
   };
 
+  // Which view is currently rendered, plus one scroll position per view
+  // so Back to the Calendar Hub restores where the visitor left off.
+  let currentView = null;
+  let hubScrollY = 0;
+  let challengeScrollY = 0;
+  let lastSelectedDate = null;
+
+  function captureScroll() {
+    const y = window.scrollY || window.pageYOffset || 0;
+    if (currentView === 'calendar') hubScrollY = y;
+    else if (currentView === 'challenge') challengeScrollY = y;
+  }
+
+  function restoreScrollForCurrentView() {
+    const y = currentView === 'calendar' ? hubScrollY : challengeScrollY;
+    window.scrollTo(0, y);
+  }
+
   const els = {
-    card: document.querySelector('.card'),
-    greeting: document.getElementById('greeting'),
-    dateLine: document.getElementById('dateLine'),
+    calendarView: document.getElementById('calendarView'),
+    challengeView: document.getElementById('challengeView'),
     signInLink: document.getElementById('signInLink'),
     signOut: document.getElementById('signOutBtn'),
+    challengeSignInLink: document.getElementById('challengeSignInLink'),
     dashboard: document.getElementById('dashboard'),
     dashboardWelcome: document.getElementById('dashboardWelcome'),
     dashboardScore: document.getElementById('dashboardScore'),
-    dashboardPartner: document.getElementById('dashboardPartner'),
+    partnerCard: document.getElementById('partnerCard'),
+    partnerText: document.getElementById('partnerText'),
+    greeting: document.getElementById('greeting'),
+    dateLine: document.getElementById('dateLine'),
+    previewModeBadge: document.getElementById('previewModeBadge'),
     copyPing: document.getElementById('copyPingBtn'),
     copyFeedback: document.getElementById('copyFeedback'),
-    badge: document.getElementById('previewBadge'),
     completedBadge: document.getElementById('completedBadge'),
     eyebrow: document.getElementById('entryEyebrow'),
     image: document.getElementById('entryImage'),
@@ -902,7 +950,9 @@
     message: document.getElementById('entryMessage'),
     audio: document.getElementById('entryAudio'),
     link: document.getElementById('entryLink'),
-    calendarGrid: document.getElementById('calendarGrid')
+    calendarGrid: document.getElementById('calendarGrid'),
+    backToCalendarBtn: document.getElementById('backToCalendarBtn'),
+    openTodayBtn: document.getElementById('openTodayBtn')
   };
 
   /* ==================================================================
@@ -947,13 +997,18 @@
   // textContent so participant data can never be interpreted as HTML.
   function renderDashboard() {
     const session = state.session;
-    if (!session) {
-      els.dashboard.hidden = true;
-      els.signInLink.hidden = false;
-      els.signOut.hidden = true;
-      els.copyPing.hidden = true;
-      return;
-    }
+    const signedIn = !!session;
+
+    // Account controls live on the Calendar Hub; the Challenge View only
+    // keeps a Sign in link for signed-out deep-link visitors.
+    els.signInLink.hidden = signedIn;
+    els.signOut.hidden = !signedIn;
+    els.challengeSignInLink.hidden = signedIn;
+    els.dashboard.hidden = !signedIn;
+    els.partnerCard.hidden = !signedIn;
+    els.copyPing.hidden = true;
+
+    if (!signedIn) return;
 
     const user = session.user || {};
     const partner = session.partner;
@@ -968,17 +1023,13 @@
       const pName = String(partner.full_name || '').trim() ||
         String(partner.username || '').trim() || 'Partner';
       const pHandle = String(partner.username || '').trim();
-      els.dashboardPartner.textContent = 'Partner: ' + pName +
+      els.partnerText.textContent = 'Partner: ' + pName +
         (pHandle && pHandle !== pName ? ' (@' + pHandle + ')' : '');
       els.copyPing.hidden = !state.pingText;
     } else {
-      els.dashboardPartner.textContent = 'Partner: Not assigned yet';
+      els.partnerText.textContent = 'Partner: Not assigned yet';
       els.copyPing.hidden = true;
     }
-
-    els.signInLink.hidden = true;
-    els.signOut.hidden = false;
-    els.dashboard.hidden = false;
   }
 
   /* ==================================================================
@@ -1045,40 +1096,42 @@
   function render() {
     const now = new Date();
     const today = formatLocalDate(now);
-    const override = readDateParam();
-    const shown = override || today;
-    const isPreview = shown !== today;
+    const route = readRoute();
+    const isChallenge = route.view === 'challenge';
+    currentView = route.view;
+
+    els.calendarView.hidden = isChallenge;
+    els.challengeView.hidden = !isChallenge;
+
+    // ---------- View 1: Calendar Hub (global, no date-specific content) ----------
+    if (!isChallenge) {
+      // Keep the last-viewed tile highlighted when returning from a challenge.
+      updateCalendar(today, lastSelectedDate);
+      document.title = 'Winter Challenge';
+      return;
+    }
+
+    // ---------- View 2: Challenge View (date-specific detail) ----------
+    const shown = route.date;
+    lastSelectedDate = shown;
+    const isToday = shown === today;
+    const isFuture = shown > today;
+    const admin = isAdminMode();
 
     // Greeting always reflects the visitor's real local clock.
     els.greeting.textContent = getGreeting(now.getHours());
+    els.dateLine.textContent = prettyDate(shown);
 
-    els.dateLine.textContent = prettyDate(shown) + (isPreview ? ' (preview)' : '');
+    // Only future dates opened in admin mode are previews.
+    els.previewModeBadge.hidden = !(admin && isFuture);
 
     // Eyebrow label sits directly above the challenge title.
-    els.eyebrow.textContent = isPreview
-      ? 'Preview \u00b7 ' + shortDate(shown)
-      : "Today's challenge";
+    els.eyebrow.textContent = isToday ? "TODAY'S CHALLENGE" : 'CHALLENGE';
 
     // Completed-day highlight is display-only; it never gates days.json.
     const isCompleted = state.completedDates.has(shown);
     els.completedBadge.hidden = !isCompleted;
-    if (els.card) els.card.classList.toggle('day-completed', isCompleted);
-
-    if (isPreview) {
-      els.badge.textContent = '';
-      const label = document.createElement('span');
-      label.textContent = 'Previewing ' + shortDate(shown);
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.textContent = 'Back to today';
-      btn.addEventListener('click', function () { setPreview(null); });
-      els.badge.appendChild(label);
-      els.badge.appendChild(btn);
-      els.badge.classList.add('visible');
-    } else {
-      els.badge.textContent = '';
-      els.badge.classList.remove('visible');
-    }
+    els.challengeView.classList.toggle('day-completed', isCompleted);
 
     updateCalendar(today, shown);
 
@@ -1090,20 +1143,20 @@
         (isFile
           ? 'Browsers block <code>fetch()</code> on <code>file://</code> pages. Serve the folder over HTTP, for example:<br><code>python -m http.server 8000</code><br>then open <code>http://localhost:8000/</code>'
           : 'Check that <code>days.json</code> exists and is served as valid JSON.'));
-      document.title = 'Pursuit Calendar';
+      document.title = 'Winter Challenge';
       return;
     }
 
     if (!state.days) {
-      showStatus('loading', 'Loading today&#8217;s entry&#8230;');
-      document.title = 'Pursuit Calendar';
+      showStatus('loading', 'Loading challenge&#8230;');
+      document.title = 'Winter Challenge';
       return;
     }
 
     const fallback = state.days._default || {};
     const entry = state.days[shown] || fallback;
 
-    els.title.textContent = entry.title || fallback.title || 'Pursuit Calendar';
+    els.title.textContent = entry.title || fallback.title || 'Winter Challenge';
     els.message.textContent = entry.text || entry.message || fallback.text || '';
 
     // --- image ---
@@ -1148,13 +1201,55 @@
       els.link.hidden = true;
     }
 
-    document.title = `${entry.title || fallback.title || 'Pursuit Calendar'} · Pursuit Calendar`;
+    document.title = `${entry.title || fallback.title || 'Winter Challenge'} \u00b7 Winter Challenge`;
   }
 
-  // Sets the preview date (null clears the override) and re-renders.
-  function setPreview(dateStr) {
-    writeDateParam(dateStr);
+  // Pushes a Challenge View entry onto the history stack so the browser
+  // (or phone) Back button returns naturally to the Calendar Hub.
+  function openChallenge(dateStr) {
+    if (!isValidDateString(dateStr)) return;
+    captureScroll();
+    challengeScrollY = 0;
+    const url = buildUrlForDate(dateStr);
+    try {
+      window.history.pushState(
+        { view: 'challenge', date: dateStr, fromCalendar: currentView === 'calendar' },
+        '',
+        urlTarget(url)
+      );
+    } catch (e) {
+      window.location.href = url.href; // fallback: hard navigation
+      return;
+    }
     render();
+    window.scrollTo(0, 0);
+  }
+
+  // Returns to the Calendar Hub. When the Challenge View was opened from
+  // the hub, use history.back() so the hub entry and its scroll are restored.
+  function openCalendar() {
+    if (currentView === 'calendar') return;
+    const navState = window.history.state;
+    if (navState && navState.fromCalendar === true) {
+      window.history.back();
+      return;
+    }
+    captureScroll();
+    const url = buildUrlForDate(null);
+    try {
+      window.history.replaceState({ view: 'calendar' }, '', urlTarget(url));
+    } catch (e) {
+      window.location.href = url.href; // fallback: hard navigation
+      return;
+    }
+    render();
+    restoreScrollForCurrentView();
+  }
+
+  function handlePopState() {
+    captureScroll();
+    render();
+    restoreScrollForCurrentView();
   }
 
   /* ==================================================================
@@ -1237,13 +1332,23 @@
       if (!btn || btn.disabled) return;
       const dateStr = btn.dataset.date;
       if (!isValidDateString(dateStr)) return;
-      // Selecting today clears the override so the URL stays clean.
-      setPreview(dateStr === formatLocalDate(new Date()) ? null : dateStr);
+      openChallenge(dateStr);
     });
   }
 
+  if (els.openTodayBtn) {
+    els.openTodayBtn.addEventListener('click', function () {
+      // Always opens the Challenge View for the real local current date.
+      openChallenge(formatLocalDate(new Date()));
+    });
+  }
+
+  if (els.backToCalendarBtn) {
+    els.backToCalendarBtn.addEventListener('click', openCalendar);
+  }
+
   // Browser back/forward buttons.
-  window.addEventListener('popstate', render);
+  window.addEventListener('popstate', handlePopState);
 
   /* ==================================================================
    * 9. PARTICIPANT SESSION UI
@@ -1303,9 +1408,14 @@
   });
 
   // Initial paint: calendar, cached participant session, then content.
+  if ('scrollRestoration' in window.history) {
+    try { window.history.scrollRestoration = 'manual'; } catch (e) {}
+  }
   buildCalendar();
   setSession(readSession());
   render();
+  if (currentView === 'calendar') hubScrollY = window.scrollY || 0;
+  else challengeScrollY = window.scrollY || 0;
   loadDays().then(render);
   refreshSession();
 })();
