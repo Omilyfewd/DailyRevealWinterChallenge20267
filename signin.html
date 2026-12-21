@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sign in · Pursuit Calendar</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23d64550%22%2F%3E%3Crect%20x%3D%229%22%20y%3D%226%22%20width%3D%2214%22%20height%3D%2220%22%20rx%3D%222%22%20fill%3D%22%23f8d477%22%2F%3E%3Ccircle%20cx%3D%2219%22%20cy%3D%2217%22%20r%3D%221.7%22%20fill%3D%22%23d64550%22%2F%3E%3C%2Fsvg%3E">
+<link rel="icon" type="image/png" href="./logo_transparent.png">
+<link rel="apple-touch-icon" href="./logo_transparent.png">
 <style>
   :root {
     --bg: #0f1226;
@@ -68,6 +69,14 @@
     color: #fff;
     text-align: center;
     background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+  }
+
+  .auth-logo {
+    display: block;
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 12px;
+    object-fit: contain;
   }
 
   .auth-header h1 {
@@ -247,6 +256,7 @@
   <main class="auth-shell">
     <section class="auth-card" aria-labelledby="signInTitle">
       <header class="auth-header">
+        <img class="auth-logo" src="./logo_transparent.png" alt="CoC Berkeley winter logo" width="68" height="68">
         <h1 id="signInTitle">Welcome back</h1>
         <p>Sign in to open today’s challenge.</p>
       </header>
