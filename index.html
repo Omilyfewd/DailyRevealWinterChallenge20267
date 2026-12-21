@@ -208,22 +208,30 @@
     flex: 0 0 auto;
     padding: 4px 10px;
     border-radius: 999px;
-    background: #fef08a;
-    color: #713f12;
+    background: #e2e8f0;
+    color: var(--text);
     font-size: 0.78rem;
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1.4;
     white-space: nowrap;
+  }
+
+  .dashboard-score-pill.is-yellow {
+    background: #fef08a;
+    color: #713f12;
+    font-weight: 700;
   }
 
   .dashboard-score-pill.is-orange {
     background: #fdba74;
     color: #7c2d12;
+    font-weight: 700;
   }
 
   .dashboard-score-pill.is-red {
     background: #fca5a5;
     color: #7f1d1d;
+    font-weight: 700;
   }
 
   .partner-card {
@@ -1166,10 +1174,10 @@
       String(user.username || '').trim() || 'Participant';
     els.dashboardWelcome.textContent = userName;
 
-    const fireCount = count >= 15 ? 3 : count >= 10 ? 2 : 1;
-    const fireTier = count >= 15 ? 'is-red' : count >= 10 ? 'is-orange' : 'is-yellow';
+    const fireCount = count >= 13 ? 3 : count >= 9 ? 2 : count >= 3 ? 1 : 0;
+    const fireTier = count >= 13 ? 'is-red' : count >= 9 ? 'is-orange' : count >= 3 ? 'is-yellow' : 'is-default';
     els.dashboardScore.textContent = count + (count === 1 ? ' day' : ' days') +
-      ' ' + '\uD83D\uDD25'.repeat(fireCount);
+      (fireCount ? ' ' + '\uD83D\uDD25'.repeat(fireCount) : '');
     els.dashboardScore.classList.toggle('is-yellow', fireTier === 'is-yellow');
     els.dashboardScore.classList.toggle('is-orange', fireTier === 'is-orange');
     els.dashboardScore.classList.toggle('is-red', fireTier === 'is-red');
