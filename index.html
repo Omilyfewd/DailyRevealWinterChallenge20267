@@ -94,6 +94,14 @@
     text-align: left;
   }
 
+  .header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-left: auto;
+  }
+
   .greeting {
     margin: 0 0 6px;
     font-size: 1.5rem;
@@ -158,6 +166,32 @@
   .header-pill:focus-visible {
     outline: 3px solid rgba(255, 255, 255, 0.85);
     outline-offset: 2px;
+  }
+
+  /* Discord invite mirrors the back button in the Challenge View header. */
+  .join-discord-pill {
+    flex-direction: column;
+    gap: 1px;
+    padding: 5px 14px;
+    border-color: rgba(255, 255, 255, 0.45);
+    background: #5865f2;
+    line-height: 1.15;
+    text-align: center;
+  }
+
+  .join-discord-pill:hover {
+    background: #4752c4;
+  }
+
+  .join-discord-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+
+  .join-discord-sub {
+    font-size: 0.62rem;
+    font-weight: 500;
+    opacity: 0.92;
   }
 
   .preview-mode-badge {
@@ -567,7 +601,14 @@
   }
 
   @media (max-width: 360px) {
-    .header-pill { padding: 0 12px; font-size: 0.8rem; }
+    .header-nav { gap: 6px; }
+    .header-actions { gap: 6px; }
+    .header-pill { padding: 0 10px; font-size: 0.8rem; }
+    .back-pill,
+    #challengeSignInLink { padding: 0 8px; }
+    .join-discord-pill { padding: 3px 8px; }
+    .join-discord-title { font-size: 0.78rem; }
+    .join-discord-sub { font-size: 0.48rem; }
     .greeting { font-size: 1.22rem; }
   }
 </style>
@@ -614,7 +655,20 @@
     <header class="card-header challenge-header">
       <div class="header-nav">
         <button type="button" class="header-pill back-pill" id="backToCalendarBtn">&larr; Calendar</button>
-        <a class="header-pill" id="challengeSignInLink" href="./signin.html" hidden>Sign in</a>
+        <div class="header-actions">
+          <a class="header-pill" id="challengeSignInLink" href="./signin.html" hidden>Sign in</a>
+          <a
+            class="header-pill join-discord-pill"
+            id="joinDiscordBtn"
+            href="https://discord.gg/3VRkWUkBF"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Join the Discord server (opens in a new tab). You only need to do this once."
+          >
+            <span class="join-discord-title">Join Discord</span>
+            <span class="join-discord-sub">You only need to do this once</span>
+          </a>
+        </div>
       </div>
       <h1 class="greeting" id="greeting">Good afternoon</h1>
       <p class="date-line" id="dateLine"></p>
