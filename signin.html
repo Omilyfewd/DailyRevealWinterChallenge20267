@@ -218,10 +218,10 @@
       </header>
 
       <!--
-        The endpoint should accept a Discord username or email address in the
-        discord_or_email field and establish an HttpOnly session cookie on
-        success. Without JavaScript, this form falls back to a normal POST to
-        the same endpoint.
+        The endpoint should accept a Discord username and an email address in
+        the discord and email fields (both required) and establish an HttpOnly
+        session cookie on success. Without JavaScript, this form falls back to
+        a normal POST to the same endpoint.
       -->
       <form
         class="auth-form"
@@ -231,12 +231,25 @@
         aria-describedby="signInStatus"
       >
         <div class="field">
-          <label for="signInIdentifier">Discord username or email</label>
+          <label for="signInDiscord">Discord username</label>
           <input
-            id="signInIdentifier"
-            name="discord_or_email"
+            id="signInDiscord"
+            name="discord"
             type="text"
             autocomplete="username"
+            autocapitalize="none"
+            spellcheck="false"
+            required
+          >
+        </div>
+
+        <div class="field">
+          <label for="signInEmail">Email address</label>
+          <input
+            id="signInEmail"
+            name="email"
+            type="email"
+            autocomplete="email"
             autocapitalize="none"
             spellcheck="false"
             required
@@ -265,7 +278,8 @@
       'use strict';
 
       const form = document.getElementById('signInForm');
-      const identifierInput = document.getElementById('signInIdentifier');
+      const discordInput = document.getElementById('signInDiscord');
+      const emailInput = document.getElementById('signInEmail');
       const submitButton = document.getElementById('submitButton');
       const status = document.getElementById('signInStatus');
 
@@ -284,9 +298,15 @@
       function setSubmitting(submitting) {
         isSubmitting = submitting;
         form.setAttribute('aria-busy', String(submitting));
-        identifierInput.disabled = submitting;
+        discordInput.disabled = submitting;
+        emailInput.disabled = submitting;
         submitButton.disabled = submitting;
         submitButton.textContent = submitting ? 'Signing in…' : 'Sign in';
+      }
+
+      function focusFirstInvalidField() {
+        const invalid = form.querySelector('input:invalid');
+        (invalid || discordInput).focus();
       }
 
       function getRedirectTarget() {
@@ -307,7 +327,7 @@
 
       function getErrorMessage(statusCode) {
         if (statusCode === 401 || statusCode === 403) {
-          return 'We could not find an account for that Discord username or email.';
+          return 'We could not find an account matching that Discord username and email.';
         }
         if (statusCode === 429) {
           return 'Too many sign-in attempts. Please wait a moment and try again.';
@@ -354,7 +374,8 @@
               'Content-Type': 'application/json'
             },
             body: JSON.stringify({
-              discord_or_email: identifierInput.value.trim()
+              discord: discordInput.value.trim(),
+              email: emailInput.value.trim()
             }),
             credentials: 'same-origin',
             signal: controller.signal
@@ -365,7 +386,7 @@
           if (!response.ok) {
             const message = getErrorMessage(response.status);
             setStatus(message, 'error');
-            identifierInput.focus();
+            focusFirstInvalidField();
             return;
           }
 
@@ -378,7 +399,7 @@
           } else {
             setStatus('We could not reach the sign-in service. Please try again.', 'error');
           }
-          identifierInput.focus();
+          focusFirstInvalidField();
         } finally {
           window.clearTimeout(timeoutId);
           if (!navigating) setSubmitting(false);
