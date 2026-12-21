@@ -1,9 +1,6 @@
 name: Scrape Daily Thread Messages and Award Credits
 
 on:
-  schedule:
-    # Runs daily at 07:50 UTC (11:50 PM PST, right before the next day's thread opens)
-    - cron: '50 7 * * *'
   workflow_dispatch:
     inputs:
       challenge_date:
