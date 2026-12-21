@@ -1011,6 +1011,19 @@
 
   // All values below come from the RPC response and are written with
   // textContent so participant data can never be interpreted as HTML.
+  function formatPhoneNumber(value) {
+    const raw = String(value == null ? '' : value).trim();
+    if (!raw) return '';
+    const digits = raw.replace(/\D/g, '');
+    if (digits.length === 10) {
+      return '(' + digits.slice(0, 3) + ') ' + digits.slice(3, 6) + '-' + digits.slice(6);
+    }
+    if (digits.length === 11 && digits.charAt(0) === '1') {
+      return '+1 (' + digits.slice(1, 4) + ') ' + digits.slice(4, 7) + '-' + digits.slice(7);
+    }
+    return raw;
+  }
+
   function renderDashboard() {
     const session = state.session;
     const signedIn = !!session;
@@ -1039,8 +1052,10 @@
       const pName = String(partner.full_name || '').trim() ||
         String(partner.username || '').trim() || 'Partner';
       const pHandle = String(partner.username || '').trim();
+      const pPhone = formatPhoneNumber(partner.phone_number);
       els.partnerText.textContent = 'Partner: ' + pName +
-        (pHandle && pHandle !== pName ? ' (@' + pHandle + ')' : '');
+        (pHandle && pHandle !== pName ? ' (@' + pHandle + ')' : '') +
+        (pPhone ? ' \u00b7 ' + pPhone : '');
       els.copyPing.hidden = !state.pingText;
     } else {
       els.partnerText.textContent = 'Partner: Not assigned yet';
