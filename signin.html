@@ -8,17 +8,16 @@
 <style>
   :root {
     --bg: #0f1226;
-    --bg-soft: #1a1f3d;
     --card: #ffffff;
-    --text: #1b1e34;
-    --muted: #6b7089;
+    --text: #1e293b;
+    --muted: #64748b;
     --accent: #d64550;
     --accent-2: #f0a202;
-    --line: #d9dcea;
-    --danger: #97242d;
-    --danger-bg: #fdeeee;
-    --success: #176b45;
-    --success-bg: #edf9f2;
+    --line: #e2e8f0;
+    --danger: #b91c1c;
+    --danger-bg: #fef2f2;
+    --success: #15803d;
+    --success-bg: #f0fdf4;
   }
 
   * { box-sizing: border-box; }
@@ -30,16 +29,20 @@
   }
 
   body {
+    min-height: 100vh;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 24px 16px;
-    background:
-      radial-gradient(circle at 15% 15%, rgba(214, 69, 80, 0.28), transparent 45%),
-      radial-gradient(circle at 85% 10%, rgba(240, 162, 2, 0.22), transparent 40%),
-      linear-gradient(160deg, var(--bg) 0%, var(--bg-soft) 100%);
+    background: var(--bg);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  input,
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
   }
 
   .auth-shell {
@@ -96,13 +99,19 @@
 
   .field input {
     width: 100%;
-    height: 46px;
-    padding: 0 13px;
+    min-height: 48px;
+    padding: 12px 14px;
     border: 1px solid var(--line);
     border-radius: 10px;
     background: #fff;
     color: var(--text);
     font: inherit;
+    font-size: 16px;
+  }
+
+  .field input::placeholder {
+    color: #94a3b8;
+    opacity: 1;
   }
 
   .field input:hover:not(:disabled) {
@@ -191,6 +200,11 @@
   }
 
   .back-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 8px;
     color: var(--accent);
     font-size: 0.9rem;
     font-weight: 700;
@@ -206,6 +220,26 @@
     .auth-form { padding: 22px 20px; }
     .auth-footer { padding: 16px 20px 18px; }
     .auth-header h1 { font-size: 1.35rem; }
+  }
+
+  /* Mobile: edge-to-edge white app, no dark side margins. */
+  @media (max-width: 600px) {
+    body {
+      padding: 0;
+      align-items: stretch;
+    }
+
+    .auth-shell { max-width: none; }
+
+    .auth-card {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    .auth-form { flex: 1; }
   }
 </style>
 </head>
@@ -236,6 +270,7 @@
             id="signInEmail"
             name="email"
             type="email"
+            placeholder="name@email.com"
             autocomplete="email"
             autocapitalize="none"
             spellcheck="false"
@@ -249,6 +284,7 @@
             id="signInDiscord"
             name="discord_tag"
             type="text"
+            placeholder="your_discord_tag"
             autocomplete="username"
             autocapitalize="none"
             spellcheck="false"

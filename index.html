@@ -8,20 +8,23 @@
 <style>
   :root {
     --bg: #0f1226;
-    --bg-soft: #1a1f3d;
     --card: #ffffff;
-    --text: #1b1e34;
-    --muted: #6b7089;
-    --accent: #d64550;
-    --accent-2: #f0a202;
-    --line: #eceef6;
+    --text: #1e293b;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --surface: #f8fafc;
+    --surface-2: #f1f5f9;
+    --accent: #f97316;
+    --accent-soft: #fff7ed;
+    --accent-strong: #c2410c;
+    --discord: #5865f2;
+    --gradient: linear-gradient(135deg, #d64550 0%, #f0a202 100%);
     --shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
   }
 
   * { box-sizing: border-box; }
 
-  /* The hidden attribute must win over the display rules on .entry-*
-     elements below, otherwise "hidden" elements stay visible. */
+  /* The hidden attribute must win over display rules on elements below. */
   [hidden] { display: none !important; }
 
   html, body {
@@ -31,16 +34,20 @@
   }
 
   body {
+    min-height: 100vh;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background:
-      radial-gradient(circle at 15% 15%, rgba(214, 69, 80, 0.28), transparent 45%),
-      radial-gradient(circle at 85% 10%, rgba(240, 162, 2, 0.22), transparent 40%),
-      linear-gradient(160deg, var(--bg) 0%, var(--bg-soft) 100%);
+    background: var(--bg);
     color: var(--text);
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 24px 16px;
+  }
+
+  button,
+  a,
+  input {
+    -webkit-tap-highlight-color: transparent;
   }
 
   .wrapper {
@@ -66,7 +73,7 @@
     padding: 28px 26px 22px;
     text-align: center;
     color: #fff;
-    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+    background: var(--gradient);
   }
 
   .greeting {
@@ -83,58 +90,177 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Navigation to another page is a link, not a button. */
-  .sign-in-link {
+  /* Shared pill for Sign in / Sign Out in the header's top-right corner. */
+  .header-pill {
     position: absolute;
-    top: 18px;
-    right: 20px;
-    padding: 7px 13px;
+    top: 16px;
+    right: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 16px;
     border: 1px solid rgba(255, 255, 255, 0.55);
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.14);
     color: #fff;
+    font: inherit;
     font-size: 0.88rem;
     font-weight: 700;
     line-height: 1;
     text-decoration: none;
+    cursor: pointer;
     transition: background 0.15s ease, transform 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  .sign-in-link:hover {
+  .header-pill:hover {
     background: rgba(255, 255, 255, 0.25);
     transform: translateY(-1px);
   }
 
-  .sign-in-link:focus-visible {
+  .header-pill:focus-visible {
     outline: 3px solid rgba(255, 255, 255, 0.85);
     outline-offset: 2px;
   }
 
   .card-body {
-    padding: 26px;
+    padding: 24px 26px;
   }
+
+  /* ---------- participant dashboard (compact neutral card) ---------- */
+
+  .dashboard {
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+
+  .dashboard-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .dashboard-welcome {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+
+  .dashboard-score-pill {
+    flex: 0 0 auto;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: var(--text);
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  .dashboard-partner {
+    margin: 4px 0 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- preview banner ---------- */
+
+  .preview-badge {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0 0 16px;
+    padding: 8px 10px 8px 14px;
+    border: 1px solid #fed7aa;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
+
+  .preview-badge.visible { display: flex; }
+
+  .preview-badge button {
+    flex: 0 0 auto;
+    min-height: 48px;
+    padding: 0 12px;
+    border: 1px solid #fdba74;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--accent-strong);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .preview-badge button:hover { background: #fffbeb; }
+
+  /* ---------- challenge card ---------- */
 
   .entry-image {
     display: block;
     width: 100%;
+    aspect-ratio: 16 / 9;
     height: auto;
-    max-height: 280px;
     object-fit: cover;
-    border-radius: 14px;
-    margin: 0 0 20px;
-    background: #e8e9f2;
+    border-radius: 12px;
+    margin: 0 0 16px;
+    background: var(--surface-2);
+  }
+
+  .entry-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0 0 6px;
+  }
+
+  .eyebrow {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .completed-badge {
+    display: inline-block;
+    margin: 0;
+    padding: 4px 10px;
+    border: 1px solid #fed7aa;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
   }
 
   .entry-title {
-    margin: 0 0 12px;
+    margin: 0 0 10px;
     font-size: 1.6rem;
     line-height: 1.25;
+    font-weight: 700;
     color: var(--text);
   }
 
   .entry-message {
-    margin: 0 0 22px;
-    font-size: 1.05rem;
+    margin: 0 0 20px;
+    font-size: 1rem;
     line-height: 1.65;
     color: var(--muted);
     white-space: pre-line;
@@ -143,56 +269,93 @@
   .entry-audio {
     display: block;
     width: 100%;
-    margin: 0 0 20px;
-    height: 40px;
+    height: 44px;
+    margin: 0 0 16px;
   }
 
+  /* Optional per-entry call to action from days.json. */
   .entry-link {
-    display: inline-block;
-    padding: 12px 22px;
-    border-radius: 999px;
-    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
-    color: #fff;
-    font-weight: 600;
-    text-decoration: none;
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
-  }
-
-  .entry-link:hover,
-  .entry-link:focus-visible {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 22px rgba(214, 69, 80, 0.35);
-  }
-
-  .entry-link:focus-visible {
-    outline: 3px solid rgba(240, 162, 2, 0.75);
-    outline-offset: 3px;
-  }
-
-  /* External navigation uses a link styled as a button. */
-  .discord-button {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     justify-content: center;
-    margin-top: 4px;
-    padding: 11px 20px;
-    border-radius: 999px;
-    background: #5865f2;
+    width: 100%;
+    min-height: 48px;
+    margin: 0 0 10px;
+    padding: 0 16px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--text);
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    transition: background 0.15s ease;
+  }
+
+  .entry-link:hover { background: var(--surface); }
+
+  .entry-link:focus-visible {
+    outline: 3px solid rgba(249, 115, 22, 0.5);
+    outline-offset: 2px;
+  }
+
+  /* ---------- primary actions ---------- */
+
+  .action-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 18px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s ease, filter 0.15s ease, transform 0.12s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn:active { transform: scale(0.99); }
+
+  .btn:focus-visible {
+    outline: 3px solid rgba(249, 115, 22, 0.5);
+    outline-offset: 2px;
+  }
+
+  .btn-secondary {
+    border-color: var(--line);
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .btn-secondary:hover { background: #e2e8f0; }
+
+  .btn-discord {
+    border-color: var(--discord);
+    background: var(--discord);
     color: #fff;
     font-weight: 700;
-    text-decoration: none;
-    transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
   }
 
-  .discord-button:hover {
-    filter: brightness(1.08);
-    transform: translateY(-2px);
-    box-shadow: 0 9px 20px rgba(88, 101, 242, 0.35);
-  }
+  .btn-discord:hover { filter: brightness(1.08); }
 
-  .discord-button:focus-visible {
-    outline: 3px solid rgba(240, 162, 2, 0.75);
-    outline-offset: 3px;
+  .action-feedback {
+    min-height: 1.1em;
+    margin: 8px 0 0;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #15803d;
   }
 
   /* ---------- status messages (loading / error) ---------- */
@@ -206,15 +369,15 @@
   }
 
   .status-loading {
-    background: #f2f3fa;
+    background: var(--surface);
     color: var(--muted);
     text-align: center;
   }
 
   .status-error {
-    background: #fdeeee;
-    border: 1px solid #f2c4c4;
-    color: #97242d;
+    border: 1px solid #fecaca;
+    background: #fef2f2;
+    color: #b91c1c;
   }
 
   .status-error strong { display: block; margin-bottom: 6px; }
@@ -226,229 +389,143 @@
     font-size: 0.86rem;
   }
 
+  /* ---------- calendar footer ---------- */
+
   .card-footer {
-    padding: 18px 26px 20px;
+    padding: 18px 26px 22px;
     border-top: 1px solid var(--line);
-    background: #fafbfe;
-  }
-
-  /* ---------- preview controls ---------- */
-
-  .controls-label {
-    margin: 0 0 10px;
-    text-align: center;
-    font-size: 0.78rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: #9aa0b8;
-  }
-
-  .controls {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .ctrl-btn {
-    flex: 0 0 auto;
-    height: 40px;
-    min-width: 40px;
-    padding: 0 12px;
-    border: 1px solid #d9dcea;
-    border-radius: 10px;
     background: #fff;
+  }
+
+  .calendar-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0 0 12px;
+  }
+
+  .calendar-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .calendar-range {
+    font-size: 0.8rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .calendar-weekdays {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin: 0 0 6px;
+  }
+
+  .calendar-weekdays span {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+
+  .cal-day {
+    min-height: 48px;
+    padding: 0 4px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
     color: var(--text);
     font: inherit;
+    font-size: 0.9rem;
     font-weight: 600;
-    font-size: 0.92rem;
     cursor: pointer;
-    transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease, transform 0.1s ease;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  .ctrl-btn:hover:not(:disabled) {
-    background: #f2f3fa;
-    border-color: #b9bed6;
+  .cal-day:hover:not(:disabled) { background: #e2e8f0; }
+
+  .cal-day:active:not(:disabled) { transform: scale(0.97); }
+
+  .cal-day:focus-visible {
+    outline: 3px solid rgba(249, 115, 22, 0.5);
+    outline-offset: 2px;
   }
 
-  .ctrl-btn:active:not(:disabled) { transform: scale(0.96); }
+  .cal-day.is-today {
+    border: 2px solid var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+  }
 
-  .ctrl-btn:disabled {
-    opacity: 0.45;
+  .cal-day.is-locked {
+    background: var(--surface-2);
+    color: #94a3b8;
+    opacity: 0.65;
     cursor: not-allowed;
   }
 
-  .ctrl-btn:focus-visible,
-  .date-picker:focus-visible {
-    outline: 3px solid rgba(240, 162, 2, 0.75);
-    outline-offset: 2px;
-  }
+  /* Admin preview can click locked dates, so keep the look but allow taps. */
+  .cal-day.is-locked:not(:disabled) { cursor: pointer; }
 
-  .date-picker {
-    height: 40px;
-    flex: 1 1 150px;
-    max-width: 190px;
-    min-width: 0;
-    padding: 0 10px;
-    border: 1px solid #d9dcea;
-    border-radius: 10px;
-    background: #fff;
-    color: var(--text);
-    font: inherit;
-    font-size: 0.92rem;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .today-btn {
-    border-color: transparent;
-    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+  .cal-day.is-selected {
+    border-color: #1e293b;
+    background: #1e293b;
     color: #fff;
+    opacity: 1;
   }
 
-  .today-btn:hover:not(:disabled) {
-    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
-    filter: brightness(1.08);
-  }
-
-  /* ---------- preview banner ---------- */
-
-  .preview-badge {
-    display: none;
-    margin: 0 0 16px;
-    padding: 10px 14px;
-    border-radius: 10px;
-    background: #fff5e2;
-    border: 1px solid #f5d79a;
-    color: #8a5a00;
-    font-size: 0.86rem;
-    text-align: center;
-    line-height: 1.45;
-  }
-
-  .preview-badge.visible { display: block; }
-
-  .preview-badge button {
-    margin-left: 6px;
-    padding: 2px 8px;
-    border: 1px solid #e0b866;
-    border-radius: 6px;
-    background: #fff;
-    color: #8a5a00;
-    font: inherit;
-    font-size: 0.82rem;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  .preview-badge button:hover { background: #fffaf0; }
-
-  /* ---------- participant dashboard ---------- */
-
-  .dashboard {
-    margin: 0 0 18px;
-    padding: 16px 16px 14px;
-    border: 1px solid #cfe6d8;
-    border-radius: 14px;
-    background: #f3faf6;
-  }
-
-  .dashboard-welcome {
-    margin: 0 0 6px;
-    font-size: 1.08rem;
-    font-weight: 700;
-    color: #164a34;
-  }
-
-  .dashboard-score {
-    margin: 0 0 4px;
-    font-size: 0.95rem;
-    font-weight: 600;
-    color: #1b6a4a;
-  }
-
-  .dashboard-partner {
-    margin: 0 0 12px;
-    font-size: 0.92rem;
-    color: #35604c;
-    overflow-wrap: anywhere;
-  }
-
-  .dashboard-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .dash-btn {
-    min-height: 38px;
-    padding: 8px 14px;
-    border: 1px solid #b9d8c6;
-    border-radius: 999px;
-    background: #fff;
-    color: #175c40;
-    font: inherit;
-    font-size: 0.88rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background 0.15s ease, transform 0.12s ease;
-  }
-
-  .dash-btn:hover {
-    background: #e8f5ee;
-    transform: translateY(-1px);
-  }
-
-  .dash-btn:focus-visible {
-    outline: 3px solid rgba(23, 107, 69, 0.45);
-    outline-offset: 2px;
-  }
-
-  .dash-btn-signout {
-    border-color: #e3c7ca;
-    color: #97242d;
-  }
-
-  .dash-btn-signout:hover {
-    background: #fdeeee;
-  }
-
-  .dashboard-feedback {
-    min-height: 1.2em;
-    margin: 8px 0 0;
-    font-size: 0.84rem;
-    font-weight: 600;
-    color: #176b45;
+  .cal-day.is-today.is-selected {
+    border: 2px solid var(--accent);
+    background: #1e293b;
+    color: #fff;
   }
 
   /* ---------- completed-day highlight ---------- */
 
-  .completed-badge {
-    display: inline-block;
-    margin: 0 0 14px;
-    padding: 5px 12px;
-    border: 1px solid #bfe5cd;
-    border-radius: 999px;
-    background: #e5f6ec;
-    color: #176b45;
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-  }
-
   .card.day-completed {
-    box-shadow: var(--shadow), inset 0 0 0 3px rgba(23, 107, 69, 0.55);
+    box-shadow: var(--shadow), inset 0 0 0 2px rgba(249, 115, 22, 0.4);
   }
 
-  @media (max-width: 420px) {
-    .card-header { padding: 22px 18px 18px; }
+  /* ---------- mobile: edge-to-edge white app ---------- */
+
+  @media (max-width: 600px) {
+    body {
+      padding: 0;
+      align-items: stretch;
+    }
+
+    .wrapper { max-width: none; }
+
+    .card {
+      border-radius: 0;
+      box-shadow: none;
+      min-height: 100vh;
+    }
+
+    .card-header { padding: 68px 18px 20px; }
     .card-body { padding: 20px 18px; }
-    .card-footer { padding: 16px 18px 18px; }
-    .greeting { font-size: 1.3rem; }
-    .entry-title { font-size: 1.35rem; }
-    .date-picker { flex-basis: 130px; }
-    .sign-in-link { top: 14px; right: 14px; }
+    .card-footer { padding: 18px 18px 24px; }
+
+    .header-pill { top: 12px; right: 12px; }
+    .greeting { font-size: 1.35rem; }
+    .entry-title { font-size: 1.4rem; }
+  }
+
+  @media (max-width: 360px) {
+    .header-pill { padding: 0 12px; font-size: 0.8rem; }
+    .greeting { font-size: 1.22rem; }
   }
 </style>
 </head>
@@ -459,26 +536,27 @@
     <header class="card-header">
       <h1 class="greeting" id="greeting">Hello</h1>
       <p class="date-line" id="dateLine"></p>
-      <a class="sign-in-link" id="signInLink" href="./signin.html" hidden>Sign in</a>
+      <a class="header-pill" id="signInLink" href="./signin.html" hidden>Sign in</a>
+      <button type="button" class="header-pill" id="signOutBtn" hidden>Sign Out</button>
     </header>
 
     <div class="card-body" id="cardBody" aria-live="polite">
-      <section class="dashboard" id="dashboard" aria-label="Your participant dashboard" hidden>
-        <p class="dashboard-welcome" id="dashboardWelcome"></p>
-        <p class="dashboard-score" id="dashboardScore"></p>
-        <p class="dashboard-partner" id="dashboardPartner"></p>
-        <div class="dashboard-actions">
-          <button type="button" class="dash-btn" id="copyPingBtn" hidden>Copy Partner + Bot Ping</button>
-          <button type="button" class="dash-btn dash-btn-signout" id="signOutBtn">Sign Out</button>
-        </div>
-        <p class="dashboard-feedback" id="copyFeedback" role="status" aria-live="polite"></p>
-      </section>
-
       <p class="preview-badge" id="previewBadge"></p>
 
-      <p class="completed-badge" id="completedBadge" hidden>&#10003; Completed</p>
+      <section class="dashboard" id="dashboard" aria-label="Your participant dashboard" hidden>
+        <div class="dashboard-row">
+          <p class="dashboard-welcome" id="dashboardWelcome"></p>
+          <span class="dashboard-score-pill" id="dashboardScore"></span>
+        </div>
+        <p class="dashboard-partner" id="dashboardPartner"></p>
+      </section>
 
       <img class="entry-image" id="entryImage" alt="" hidden>
+
+      <div class="entry-meta">
+        <p class="eyebrow" id="entryEyebrow">Today's challenge</p>
+        <p class="completed-badge" id="completedBadge" hidden>&#10003; Completed</p>
+      </div>
 
       <h2 class="entry-title" id="entryTitle"></h2>
       <p class="entry-message" id="entryMessage"></p>
@@ -487,24 +565,32 @@
 
       <a class="entry-link" id="entryLink" href="#" hidden></a>
 
-      <a
-        class="discord-button"
-        href="https://discord.com/channels/1577957361786687539/1579293847199027200"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Open the Pursuit Calendar Discord channel (opens in a new tab)"
-      >Open Discord</a>
+      <div class="action-stack">
+        <button type="button" class="btn btn-secondary" id="copyPingBtn" hidden>Copy Partner + Bot Ping</button>
+        <a
+          class="btn btn-discord"
+          href="https://discord.com/channels/1577957361786687539/1579293847199027200"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Open the Pursuit Calendar Discord channel (opens in a new tab)"
+        >Open Discord</a>
+      </div>
+      <p class="action-feedback" id="copyFeedback" role="status" aria-live="polite"></p>
     </div>
 
     <footer class="card-footer">
-      <p class="controls-label">Preview a date</p>
-
-      <div class="controls">
-        <button type="button" class="ctrl-btn" id="prevDay" title="Previous day" aria-label="Previous day">&larr;</button>
-        <input type="date" class="date-picker" id="datePicker" aria-label="Preview date">
-        <button type="button" class="ctrl-btn" id="nextDay" title="Next day" aria-label="Next day">&rarr;</button>
-        <button type="button" class="ctrl-btn today-btn" id="todayBtn">Today</button>
+      <div class="calendar-head">
+        <span class="calendar-title">Challenge Calendar</span>
+        <span class="calendar-range">Dec 21 &ndash; Jan 13</span>
       </div>
+      <div class="calendar-weekdays" aria-hidden="true">
+        <span>Mon</span>
+        <span>Tue</span>
+        <span>Wed</span>
+        <span>Thu</span>
+        <span>Fri</span>
+      </div>
+      <div class="calendar-grid" id="calendarGrid" role="group" aria-label="Challenge calendar"></div>
     </footer>
   </main>
 </div>
@@ -720,12 +806,6 @@
            dt.getDate() === d;
   }
 
-  // Shifts a YYYY-MM-DD string by N days, staying in local time.
-  function shiftDate(dateStr, days) {
-    const [y, m, d] = dateStr.split('-').map(Number);
-    return formatLocalDate(new Date(y, m - 1, d + days));
-  }
-
   function getGreeting(hours) {
     if (hours < 12) return "Good morning";
     if (hours < 18) return "Good afternoon";
@@ -738,6 +818,14 @@
       weekday: 'long',
       year: 'numeric',
       month: 'long',
+      day: 'numeric'
+    });
+  }
+
+  function shortDate(dateStr) {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString(undefined, {
+      month: 'short',
       day: 'numeric'
     });
   }
@@ -789,7 +877,6 @@
   const state = {
     days: null,      // parsed days.json
     loadError: null, // fetch/parse failure
-    activeDate: null, // date currently being previewed (null = no override)
     session: null,    // cached participant_login response
     completedDates: new Set(),
     pingText: ''
@@ -800,28 +887,23 @@
     greeting: document.getElementById('greeting'),
     dateLine: document.getElementById('dateLine'),
     signInLink: document.getElementById('signInLink'),
+    signOut: document.getElementById('signOutBtn'),
     dashboard: document.getElementById('dashboard'),
     dashboardWelcome: document.getElementById('dashboardWelcome'),
     dashboardScore: document.getElementById('dashboardScore'),
     dashboardPartner: document.getElementById('dashboardPartner'),
     copyPing: document.getElementById('copyPingBtn'),
-    signOut: document.getElementById('signOutBtn'),
     copyFeedback: document.getElementById('copyFeedback'),
     badge: document.getElementById('previewBadge'),
     completedBadge: document.getElementById('completedBadge'),
+    eyebrow: document.getElementById('entryEyebrow'),
     image: document.getElementById('entryImage'),
     title: document.getElementById('entryTitle'),
     message: document.getElementById('entryMessage'),
     audio: document.getElementById('entryAudio'),
     link: document.getElementById('entryLink'),
-    picker: document.getElementById('datePicker'),
-    prev: document.getElementById('prevDay'),
-    next: document.getElementById('nextDay'),
-    today: document.getElementById('todayBtn')
+    calendarGrid: document.getElementById('calendarGrid')
   };
-
-  // The date currently being previewed (null = no override).
-  let activeDate = null;
 
   /* ==================================================================
    * 6. RENDER
@@ -868,6 +950,8 @@
     if (!session) {
       els.dashboard.hidden = true;
       els.signInLink.hidden = false;
+      els.signOut.hidden = true;
+      els.copyPing.hidden = true;
       return;
     }
 
@@ -877,8 +961,8 @@
 
     const userName = String(user.full_name || '').trim() ||
       String(user.username || '').trim() || 'Participant';
-    els.dashboardWelcome.textContent = 'Welcome, ' + userName + '!';
-    els.dashboardScore.textContent = 'Total Score: ' + count + ' day(s) completed';
+    els.dashboardWelcome.textContent = userName;
+    els.dashboardScore.textContent = count + (count === 1 ? ' day' : ' days');
 
     if (partner && typeof partner === 'object') {
       const pName = String(partner.full_name || '').trim() ||
@@ -893,33 +977,102 @@
     }
 
     els.signInLink.hidden = true;
+    els.signOut.hidden = false;
     els.dashboard.hidden = false;
+  }
+
+  /* ==================================================================
+   * 6b. WEEKDAY CALENDAR
+   * 5-column Mon-Fri calendar from 2026-12-21 to 2027-01-13.
+   * ================================================================== */
+
+  const CAL_START = { y: 2026, m: 11, d: 21 };
+  const CAL_END = { y: 2027, m: 0, d: 13 };
+  const calendarTiles = [];
+
+  function isAdminMode() {
+    try {
+      return new URLSearchParams(window.location.search).get('admin') === '1';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function buildCalendar() {
+    if (!els.calendarGrid) return;
+    const cursor = new Date(CAL_START.y, CAL_START.m, CAL_START.d);
+    const end = new Date(CAL_END.y, CAL_END.m, CAL_END.d);
+    const fragment = document.createDocumentFragment();
+
+    while (cursor <= end) {
+      const dow = cursor.getDay();
+      if (dow !== 0 && dow !== 6) {
+        const dateStr = formatLocalDate(cursor);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cal-day';
+        btn.dataset.date = dateStr;
+        btn.textContent = (cursor.getMonth() + 1) + '/' + cursor.getDate();
+        btn.setAttribute('aria-label', prettyDate(dateStr));
+        calendarTiles.push(btn);
+        fragment.appendChild(btn);
+      }
+      cursor.setDate(cursor.getDate() + 1);
+    }
+
+    els.calendarGrid.appendChild(fragment);
+  }
+
+  function updateCalendar(today, shown) {
+    const admin = isAdminMode();
+    calendarTiles.forEach(function (btn) {
+      const dateStr = btn.dataset.date;
+      const locked = dateStr > today;
+      const isToday = dateStr === today;
+      const isSelected = dateStr === shown;
+
+      btn.classList.toggle('is-today', isToday);
+      btn.classList.toggle('is-locked', locked);
+      btn.classList.toggle('is-selected', isSelected);
+      // Future dates are only reachable in admin preview mode.
+      btn.disabled = locked && !admin;
+      btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+      if (isToday) btn.setAttribute('aria-current', 'date');
+      else btn.removeAttribute('aria-current');
+    });
   }
 
   function render() {
     const now = new Date();
     const today = formatLocalDate(now);
     const override = readDateParam();
-    activeDate = override;
+    const shown = override || today;
+    const isPreview = shown !== today;
 
     // Greeting always reflects the visitor's real local clock.
     els.greeting.textContent = getGreeting(now.getHours());
 
-    const shown = override || today;
-    els.dateLine.textContent = prettyDate(shown) + (override ? ' (preview)' : '');
+    els.dateLine.textContent = prettyDate(shown) + (isPreview ? ' (preview)' : '');
+
+    // Eyebrow label sits directly above the challenge title.
+    els.eyebrow.textContent = isPreview
+      ? 'Preview \u00b7 ' + shortDate(shown)
+      : "Today's challenge";
 
     // Completed-day highlight is display-only; it never gates days.json.
     const isCompleted = state.completedDates.has(shown);
     els.completedBadge.hidden = !isCompleted;
     if (els.card) els.card.classList.toggle('day-completed', isCompleted);
 
-    if (override) {
-      els.badge.textContent =
-        `Previewing ${override}. The visitor's real date is ${today}.`;
+    if (isPreview) {
+      els.badge.textContent = '';
+      const label = document.createElement('span');
+      label.textContent = 'Previewing ' + shortDate(shown);
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.textContent = 'Back to today';
       btn.addEventListener('click', function () { setPreview(null); });
+      els.badge.appendChild(label);
       els.badge.appendChild(btn);
       els.badge.classList.add('visible');
     } else {
@@ -927,9 +1080,7 @@
       els.badge.classList.remove('visible');
     }
 
-    // Controls
-    els.picker.value = shown;
-    els.today.disabled = !override;
+    updateCalendar(today, shown);
 
     // Content
     if (state.loadError) {
@@ -1080,28 +1231,16 @@
    * 8. EVENT WIRING
    * ================================================================== */
 
-  els.picker.addEventListener('change', function () {
-    const value = els.picker.value;
-    if (!isValidDateString(value)) {
-      els.picker.value = activeDate || formatLocalDate(new Date());
-      return;
-    }
-    setPreview(value);
-  });
-
-  els.prev.addEventListener('click', function () {
-    const base = activeDate || formatLocalDate(new Date());
-    setPreview(shiftDate(base, -1));
-  });
-
-  els.next.addEventListener('click', function () {
-    const base = activeDate || formatLocalDate(new Date());
-    setPreview(shiftDate(base, 1));
-  });
-
-  els.today.addEventListener('click', function () {
-    setPreview(null);
-  });
+  if (els.calendarGrid) {
+    els.calendarGrid.addEventListener('click', function (event) {
+      const btn = event.target.closest('button.cal-day');
+      if (!btn || btn.disabled) return;
+      const dateStr = btn.dataset.date;
+      if (!isValidDateString(dateStr)) return;
+      // Selecting today clears the override so the URL stays clean.
+      setPreview(dateStr === formatLocalDate(new Date()) ? null : dateStr);
+    });
+  }
 
   // Browser back/forward buttons.
   window.addEventListener('popstate', render);
@@ -1163,7 +1302,8 @@
     window.location.assign(new URL('./signin.html', document.baseURI).href);
   });
 
-  // Initial paint: restore any cached participant session, then content.
+  // Initial paint: calendar, cached participant session, then content.
+  buildCalendar();
   setSession(readSession());
   render();
   loadDays().then(render);
