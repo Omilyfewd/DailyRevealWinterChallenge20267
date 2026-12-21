@@ -28,7 +28,7 @@ jobs:
             -d "{
               \"name\": \"${POST_TITLE}\",
               \"message\": {
-                \"content\": \"🎯 **${POST_TITLE}** is now open! Reply in this thread with your text or MP4 submission, and react to other entries.\"
+                \"content\": \"🎯 **${POST_TITLE}** is now open! Reply in this thread with your text or MP4 submission, and react to other entries. View today's challenge at https://omilyfewd.github.io/DailyRevealWinterChallenge20267/.\"
               }
             }")
 
