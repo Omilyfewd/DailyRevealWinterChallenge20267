@@ -218,31 +218,18 @@
       </header>
 
       <!--
-        The endpoint should accept a Discord username and an email address in
-        the discord and email fields (both required) and establish an HttpOnly
-        session cookie on success. Without JavaScript, this form falls back to
-        a normal POST to the same endpoint.
+        Sign-in calls the Supabase RPC participant_login (see config.js) with
+        the email and Discord tag. The SECURITY DEFINER function checks the
+        credentials and returns only that participant's profile, partner, and
+        credited_dates. The returned JSON is saved in localStorage under
+        coc_participant_session and the browser is redirected to index.html.
       -->
       <form
         class="auth-form"
         id="signInForm"
-        action="./api/sign-in"
         method="post"
         aria-describedby="signInStatus"
       >
-        <div class="field">
-          <label for="signInDiscord">Discord username</label>
-          <input
-            id="signInDiscord"
-            name="discord"
-            type="text"
-            autocomplete="username"
-            autocapitalize="none"
-            spellcheck="false"
-            required
-          >
-        </div>
-
         <div class="field">
           <label for="signInEmail">Email address</label>
           <input
@@ -250,6 +237,19 @@
             name="email"
             type="email"
             autocomplete="email"
+            autocapitalize="none"
+            spellcheck="false"
+            required
+          >
+        </div>
+
+        <div class="field">
+          <label for="signInDiscord">Discord Tag</label>
+          <input
+            id="signInDiscord"
+            name="discord_tag"
+            type="text"
+            autocomplete="username"
             autocapitalize="none"
             spellcheck="false"
             required
@@ -273,9 +273,22 @@
     </section>
   </main>
 
+  <script src="./config.js"></script>
   <script>
     (function () {
       'use strict';
+
+      const SESSION_KEY = 'coc_participant_session';
+      const CREDENTIALS_KEY = 'coc_participant_credentials';
+
+      const config = window.PURSUIT_CONFIG || {};
+      // Accept either the bare project URL or one ending in /rest/v1.
+      const SUPABASE_URL = String(config.SUPABASE_URL || '')
+        .trim()
+        .replace(/\/+$/, '')
+        .replace(/\/rest\/v1$/i, '');
+      const SUPABASE_PUBLISHABLE_KEY = String(config.SUPABASE_PUBLISHABLE_KEY || '').trim();
+      const RPC_URL = SUPABASE_URL + '/rest/v1/rpc/participant_login';
 
       const form = document.getElementById('signInForm');
       const discordInput = document.getElementById('signInDiscord');
@@ -306,7 +319,7 @@
 
       function focusFirstInvalidField() {
         const invalid = form.querySelector('input:invalid');
-        (invalid || discordInput).focus();
+        (invalid || emailInput).focus();
       }
 
       function getRedirectTarget() {
@@ -327,7 +340,7 @@
 
       function getErrorMessage(statusCode) {
         if (statusCode === 401 || statusCode === 403) {
-          return 'We could not find an account matching that Discord username and email.';
+          return 'We could not find an account matching that email and Discord tag.';
         }
         if (statusCode === 429) {
           return 'Too many sign-in attempts. Please wait a moment and try again.';
@@ -357,6 +370,14 @@
         if (isSubmitting) return;
         if (!form.reportValidity()) return;
 
+        if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
+          setStatus('The sign-in service is not configured yet.', 'error');
+          return;
+        }
+
+        const email = emailInput.value.trim();
+        const discordTag = discordInput.value.trim();
+
         setSubmitting(true);
         setStatus('Signing in…', 'pending');
 
@@ -367,26 +388,45 @@
         let navigating = false;
 
         try {
-          const response = await fetch(form.action, {
+          const response = await fetch(RPC_URL, {
             method: 'POST',
             headers: {
               'Accept': 'application/json',
-              'Content-Type': 'application/json'
+              'Content-Type': 'application/json',
+              'apikey': SUPABASE_PUBLISHABLE_KEY
             },
             body: JSON.stringify({
-              discord: discordInput.value.trim(),
-              email: emailInput.value.trim()
+              p_email: email,
+              p_discord_tag: discordTag
             }),
-            credentials: 'same-origin',
             signal: controller.signal
           });
 
-          await readJson(response);
+          const data = await readJson(response);
 
           if (!response.ok) {
-            const message = getErrorMessage(response.status);
-            setStatus(message, 'error');
+            setStatus(getErrorMessage(response.status), 'error');
             focusFirstInvalidField();
+            return;
+          }
+
+          if (!data || data.ok !== true) {
+            const message = data && typeof data.error === 'string' && data.error.trim()
+              ? data.error.trim()
+              : 'We could not find an account matching that email and Discord tag.';
+            setStatus(message, 'error');
+            emailInput.focus();
+            return;
+          }
+
+          try {
+            localStorage.setItem(SESSION_KEY, JSON.stringify(data));
+            localStorage.setItem(CREDENTIALS_KEY, JSON.stringify({
+              email: email,
+              discord_tag: discordTag
+            }));
+          } catch (storageError) {
+            setStatus('Your browser blocked local storage, so your sign-in could not be saved.', 'error');
             return;
           }
 

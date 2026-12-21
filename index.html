@@ -344,6 +344,103 @@
 
   .preview-badge button:hover { background: #fffaf0; }
 
+  /* ---------- participant dashboard ---------- */
+
+  .dashboard {
+    margin: 0 0 18px;
+    padding: 16px 16px 14px;
+    border: 1px solid #cfe6d8;
+    border-radius: 14px;
+    background: #f3faf6;
+  }
+
+  .dashboard-welcome {
+    margin: 0 0 6px;
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: #164a34;
+  }
+
+  .dashboard-score {
+    margin: 0 0 4px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #1b6a4a;
+  }
+
+  .dashboard-partner {
+    margin: 0 0 12px;
+    font-size: 0.92rem;
+    color: #35604c;
+    overflow-wrap: anywhere;
+  }
+
+  .dashboard-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .dash-btn {
+    min-height: 38px;
+    padding: 8px 14px;
+    border: 1px solid #b9d8c6;
+    border-radius: 999px;
+    background: #fff;
+    color: #175c40;
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.12s ease;
+  }
+
+  .dash-btn:hover {
+    background: #e8f5ee;
+    transform: translateY(-1px);
+  }
+
+  .dash-btn:focus-visible {
+    outline: 3px solid rgba(23, 107, 69, 0.45);
+    outline-offset: 2px;
+  }
+
+  .dash-btn-signout {
+    border-color: #e3c7ca;
+    color: #97242d;
+  }
+
+  .dash-btn-signout:hover {
+    background: #fdeeee;
+  }
+
+  .dashboard-feedback {
+    min-height: 1.2em;
+    margin: 8px 0 0;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #176b45;
+  }
+
+  /* ---------- completed-day highlight ---------- */
+
+  .completed-badge {
+    display: inline-block;
+    margin: 0 0 14px;
+    padding: 5px 12px;
+    border: 1px solid #bfe5cd;
+    border-radius: 999px;
+    background: #e5f6ec;
+    color: #176b45;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .card.day-completed {
+    box-shadow: var(--shadow), inset 0 0 0 3px rgba(23, 107, 69, 0.55);
+  }
+
   @media (max-width: 420px) {
     .card-header { padding: 22px 18px 18px; }
     .card-body { padding: 20px 18px; }
@@ -362,11 +459,24 @@
     <header class="card-header">
       <h1 class="greeting" id="greeting">Hello</h1>
       <p class="date-line" id="dateLine"></p>
-      <a class="sign-in-link" id="signInLink" href="./signin.html">Sign in</a>
+      <a class="sign-in-link" id="signInLink" href="./signin.html" hidden>Sign in</a>
     </header>
 
     <div class="card-body" id="cardBody" aria-live="polite">
+      <section class="dashboard" id="dashboard" aria-label="Your participant dashboard" hidden>
+        <p class="dashboard-welcome" id="dashboardWelcome"></p>
+        <p class="dashboard-score" id="dashboardScore"></p>
+        <p class="dashboard-partner" id="dashboardPartner"></p>
+        <div class="dashboard-actions">
+          <button type="button" class="dash-btn" id="copyPingBtn" hidden>Copy Partner + Bot Ping</button>
+          <button type="button" class="dash-btn dash-btn-signout" id="signOutBtn">Sign Out</button>
+        </div>
+        <p class="dashboard-feedback" id="copyFeedback" role="status" aria-live="polite"></p>
+      </section>
+
       <p class="preview-badge" id="previewBadge"></p>
+
+      <p class="completed-badge" id="completedBadge" hidden>&#10003; Completed</p>
 
       <img class="entry-image" id="entryImage" alt="" hidden>
 
@@ -399,7 +509,8 @@
   </main>
 </div>
 
-<script>
+  <script src="./config.js"></script>
+  <script>
 (function () {
   'use strict';
 
@@ -409,6 +520,65 @@
    * ================================================================== */
 
   const DATA_URL = './days.json';
+
+  /* ==================================================================
+   * 1b. SIGN-IN CONFIG / SESSION
+   * Credentials live in config.js. Only the publishable key is used here.
+   * ================================================================== */
+
+  const SESSION_KEY = 'coc_participant_session';
+  const CREDENTIALS_KEY = 'coc_participant_credentials';
+  const REFRESH_TIMEOUT_MS = 15000;
+
+  const config = window.PURSUIT_CONFIG || {};
+  // Accept either the bare project URL or one ending in /rest/v1.
+  const SUPABASE_URL = String(config.SUPABASE_URL || '')
+    .trim()
+    .replace(/\/+$/, '')
+    .replace(/\/rest\/v1$/i, '');
+  const SUPABASE_PUBLISHABLE_KEY = String(config.SUPABASE_PUBLISHABLE_KEY || '').trim();
+  const RPC_URL = SUPABASE_URL + '/rest/v1/rpc/participant_login';
+
+  function readStorage(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function writeStorage(key, value) {
+    try {
+      window.localStorage.setItem(key, value);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function readSession() {
+    const raw = readStorage(SESSION_KEY);
+    if (!raw) return null;
+    try {
+      const data = JSON.parse(raw);
+      if (data && data.ok === true && data.user && typeof data.user === 'object') {
+        return data;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function readCredentials() {
+    const raw = readStorage(CREDENTIALS_KEY);
+    if (!raw) return null;
+    try {
+      const creds = JSON.parse(raw);
+      if (creds && typeof creds.email === 'string' && typeof creds.discord_tag === 'string') {
+        return { email: creds.email, discord_tag: creds.discord_tag };
+      }
+    } catch (e) {}
+    return null;
+  }
 
   /* ==================================================================
    * 2. PLACEHOLDER ART
@@ -619,13 +789,26 @@
   const state = {
     days: null,      // parsed days.json
     loadError: null, // fetch/parse failure
-    activeDate: null // date currently being previewed (null = no override)
+    activeDate: null, // date currently being previewed (null = no override)
+    session: null,    // cached participant_login response
+    completedDates: new Set(),
+    pingText: ''
   };
 
   const els = {
+    card: document.querySelector('.card'),
     greeting: document.getElementById('greeting'),
     dateLine: document.getElementById('dateLine'),
+    signInLink: document.getElementById('signInLink'),
+    dashboard: document.getElementById('dashboard'),
+    dashboardWelcome: document.getElementById('dashboardWelcome'),
+    dashboardScore: document.getElementById('dashboardScore'),
+    dashboardPartner: document.getElementById('dashboardPartner'),
+    copyPing: document.getElementById('copyPingBtn'),
+    signOut: document.getElementById('signOutBtn'),
+    copyFeedback: document.getElementById('copyFeedback'),
     badge: document.getElementById('previewBadge'),
+    completedBadge: document.getElementById('completedBadge'),
     image: document.getElementById('entryImage'),
     title: document.getElementById('entryTitle'),
     message: document.getElementById('entryMessage'),
@@ -663,6 +846,56 @@
     els.message.innerHTML = '<span class="status status-' + kind + '">' + html + '</span>';
   }
 
+  function setSession(session) {
+    state.session = session && session.ok === true && session.user ? session : null;
+    const dates = state.session && Array.isArray(state.session.credited_dates)
+      ? state.session.credited_dates
+      : [];
+    state.completedDates = new Set(
+      dates.map(function (d) { return String(d).slice(0, 10); })
+    );
+    const partner = state.session && state.session.partner;
+    state.pingText = partner && typeof partner.ping_text === 'string'
+      ? partner.ping_text
+      : '';
+    renderDashboard();
+  }
+
+  // All values below come from the RPC response and are written with
+  // textContent so participant data can never be interpreted as HTML.
+  function renderDashboard() {
+    const session = state.session;
+    if (!session) {
+      els.dashboard.hidden = true;
+      els.signInLink.hidden = false;
+      return;
+    }
+
+    const user = session.user || {};
+    const partner = session.partner;
+    const count = state.completedDates.size;
+
+    const userName = String(user.full_name || '').trim() ||
+      String(user.username || '').trim() || 'Participant';
+    els.dashboardWelcome.textContent = 'Welcome, ' + userName + '!';
+    els.dashboardScore.textContent = 'Total Score: ' + count + ' day(s) completed';
+
+    if (partner && typeof partner === 'object') {
+      const pName = String(partner.full_name || '').trim() ||
+        String(partner.username || '').trim() || 'Partner';
+      const pHandle = String(partner.username || '').trim();
+      els.dashboardPartner.textContent = 'Partner: ' + pName +
+        (pHandle && pHandle !== pName ? ' (@' + pHandle + ')' : '');
+      els.copyPing.hidden = !state.pingText;
+    } else {
+      els.dashboardPartner.textContent = 'Partner: Not assigned yet';
+      els.copyPing.hidden = true;
+    }
+
+    els.signInLink.hidden = true;
+    els.dashboard.hidden = false;
+  }
+
   function render() {
     const now = new Date();
     const today = formatLocalDate(now);
@@ -674,6 +907,11 @@
 
     const shown = override || today;
     els.dateLine.textContent = prettyDate(shown) + (override ? ' (preview)' : '');
+
+    // Completed-day highlight is display-only; it never gates days.json.
+    const isCompleted = state.completedDates.has(shown);
+    els.completedBadge.hidden = !isCompleted;
+    if (els.card) els.card.classList.toggle('day-completed', isCompleted);
 
     if (override) {
       els.badge.textContent =
@@ -792,6 +1030,52 @@
       });
   }
 
+  // Re-fetch the participant's latest credited_dates / partner on load so
+  // scores stay current after the scraper runs. The cached session remains
+  // in place if the refresh fails (offline, service hiccup, etc.).
+  function refreshSession() {
+    if (!state.session || !SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
+      return Promise.resolve();
+    }
+    const creds = readCredentials();
+    if (!creds) return Promise.resolve();
+
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(function () {
+      controller.abort();
+    }, REFRESH_TIMEOUT_MS);
+
+    return fetch(RPC_URL, {
+      method: 'POST',
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_PUBLISHABLE_KEY
+      },
+      body: JSON.stringify({
+        p_email: creds.email,
+        p_discord_tag: creds.discord_tag
+      }),
+      signal: controller.signal
+    })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        if (!data || data.ok !== true || !data.user) return;
+        writeStorage(SESSION_KEY, JSON.stringify(data));
+        setSession(data);
+        render();
+      })
+      .catch(function (err) {
+        console.warn('[pursuit-calendar] Could not refresh participant session', err);
+      })
+      .finally(function () {
+        window.clearTimeout(timeoutId);
+      });
+  }
+
   /* ==================================================================
    * 8. EVENT WIRING
    * ================================================================== */
@@ -822,9 +1106,68 @@
   // Browser back/forward buttons.
   window.addEventListener('popstate', render);
 
-  // Initial paint: loading state, then content once days.json arrives.
+  /* ==================================================================
+   * 9. PARTICIPANT SESSION UI
+   * ================================================================== */
+
+  let copyFeedbackTimer = null;
+
+  function showCopyFeedback(message) {
+    els.copyFeedback.textContent = message;
+    if (copyFeedbackTimer) window.clearTimeout(copyFeedbackTimer);
+    copyFeedbackTimer = window.setTimeout(function () {
+      els.copyFeedback.textContent = '';
+    }, 2000);
+  }
+
+  function legacyCopy(text) {
+    try {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.top = '-1000px';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(area);
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  els.copyPing.addEventListener('click', async function () {
+    const text = state.pingText;
+    if (!text) return;
+
+    let copied = false;
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      }
+    } catch (e) {
+      copied = false;
+    }
+    if (!copied) copied = legacyCopy(text);
+    showCopyFeedback(copied ? 'Copied!' : 'Could not copy to clipboard.');
+  });
+
+  els.signOut.addEventListener('click', function () {
+    try {
+      window.localStorage.removeItem(SESSION_KEY);
+      window.localStorage.removeItem(CREDENTIALS_KEY);
+    } catch (e) {}
+    window.location.assign(new URL('./signin.html', document.baseURI).href);
+  });
+
+  // Initial paint: restore any cached participant session, then content.
+  setSession(readSession());
   render();
   loadDays().then(render);
+  refreshSession();
 })();
 </script>
 
