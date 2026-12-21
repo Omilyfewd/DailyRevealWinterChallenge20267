@@ -71,7 +71,7 @@ def main():
         user = m.get("user") or {}
         if user.get("bot"):
             continue
-        username = user["username"].strip().lower()
+        username = user["username"].strip().lower().rstrip("_") #underscore stripped in discord scraping
         discord_map[username] = str(user["id"])
 
     print(f"Fetched {len(discord_map)} non-bot members from Discord guild {GUILD_ID}.")
@@ -81,13 +81,14 @@ def main():
     unmatched_usernames = []
 
     for p in participants:
-        uname = (p.get("username") or "").strip().lower()
+        uname = (p.get("username") or "").strip().lower() 
         if not uname:
             continue
-        if uname in discord_map:
+        lookup = uname.rstrip("_") #i know this is a little goofy, but its to prevent duplicates
+        if lookup in discord_map:
             matched_rows.append({
                 "username": uname,
-                "snowflake_id": discord_map[uname],
+                "snowflake_id": discord_map[lookup],
             })
         else:
             unmatched_usernames.append(uname)
