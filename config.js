@@ -3,5 +3,6 @@
 // in browser code.
 window.PURSUIT_CONFIG = {
   SUPABASE_URL: 'https://ovccifebdfpxasugaiqr.supabase.co',
-  SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_zLhx_XMIlQTxfYJNvHQMJg_jveXt1tL'
+  SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_zLhx_XMIlQTxfYJNvHQMJg_jveXt1tL',
+  GUILD_URL: 'https://discord.gg/3VRkWUkBF'
 };

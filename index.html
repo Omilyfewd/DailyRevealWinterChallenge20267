@@ -636,6 +636,7 @@
         <button type="button" class="btn btn-secondary" id="copyPingBtn" hidden>Copy Partner + Bot Ping</button>
         <a
           class="btn btn-discord"
+          id="openDiscordBtn"
           href="https://discord.com/channels/1577957361786687539/1579293847199027200"
           target="_blank"
           rel="noopener noreferrer"
@@ -676,6 +677,13 @@
     .replace(/\/rest\/v1$/i, '');
   const SUPABASE_PUBLISHABLE_KEY = String(config.SUPABASE_PUBLISHABLE_KEY || '').trim();
   const RPC_URL = SUPABASE_URL + '/rest/v1/rpc/participant_login';
+  const THREAD_RPC_URL = SUPABASE_URL + '/rest/v1/rpc/get_challenge_thread';
+
+  // Discord destinations for the submission button, in fallback order:
+  // date thread -> forum channel -> server invite (GUILD_URL in config.js).
+  const DISCORD_GUILD_ID = '1577957361786687539';
+  const DISCORD_FORUM_CHANNEL_ID = '1579293847199027200';
+  const GUILD_URL = String(config.GUILD_URL || 'https://discord.gg/3VRkWUkBF').trim();
 
   function readStorage(key) {
     try {
@@ -969,6 +977,7 @@
     previewModeBadge: document.getElementById('previewModeBadge'),
     copyPing: document.getElementById('copyPingBtn'),
     copyFeedback: document.getElementById('copyFeedback'),
+    openDiscordBtn: document.getElementById('openDiscordBtn'),
     completedBadge: document.getElementById('completedBadge'),
     eyebrow: document.getElementById('entryEyebrow'),
     image: document.getElementById('entryImage'),
@@ -1017,6 +1026,106 @@
       ? partner.ping_text
       : '';
     renderDashboard();
+  }
+
+  /* ---------- dynamic Discord submission link ---------- */
+
+  function cleanDiscordId(value) {
+    const id = String(value == null ? '' : value).trim();
+    return /^\d+$/.test(id) ? id : '';
+  }
+
+  function discordChannelUrl(channelId) {
+    return 'https://discord.com/channels/' + DISCORD_GUILD_ID + '/' + channelId;
+  }
+
+  function getGuildFallbackUrl() {
+    return GUILD_URL || 'https://discord.gg/3VRkWUkBF';
+  }
+
+  function getForumFallbackUrl() {
+    const forumId = cleanDiscordId(DISCORD_FORUM_CHANNEL_ID);
+    return forumId ? discordChannelUrl(forumId) : getGuildFallbackUrl();
+  }
+
+  function setDiscordLink(href) {
+    if (els.openDiscordBtn) els.openDiscordBtn.setAttribute('href', href);
+  }
+
+  const threadUrlCache = new Map();
+  const threadUrlPending = new Map();
+  let discordLinkRequestId = 0;
+
+  // Calls get_challenge_thread({ p_date }) and resolves the button URL:
+  // thread -> returned forum channel -> forum channel -> GUILD_URL.
+  function resolveThreadUrl(dateStr) {
+    if (!THREAD_RPC_URL || !SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
+      return Promise.resolve({ cache: false, href: getForumFallbackUrl() });
+    }
+
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(function () {
+      controller.abort();
+    }, 8000);
+
+    return fetch(THREAD_RPC_URL, {
+      method: 'POST',
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_PUBLISHABLE_KEY
+      },
+      body: JSON.stringify({ p_date: dateStr }),
+      signal: controller.signal
+    })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        if (data && data.ok === true) {
+          const threadId = cleanDiscordId(data.thread_id);
+          if (threadId) return { cache: true, href: discordChannelUrl(threadId) };
+          const forumId = cleanDiscordId(data.forum_channel_id);
+          if (forumId) return { cache: true, href: discordChannelUrl(forumId) };
+        }
+        return { cache: false, href: getForumFallbackUrl() };
+      })
+      .catch(function (err) {
+        console.warn('[pursuit-calendar] Could not load Discord thread link', err);
+        return { cache: false, href: getForumFallbackUrl() };
+      })
+      .finally(function () {
+        window.clearTimeout(timeoutId);
+      });
+  }
+
+  function updateDiscordLink(dateStr) {
+    if (!els.openDiscordBtn) return;
+    const requestId = ++discordLinkRequestId;
+    setDiscordLink(getForumFallbackUrl());
+
+    if (threadUrlCache.has(dateStr)) {
+      setDiscordLink(threadUrlCache.get(dateStr));
+      return;
+    }
+
+    let pending = threadUrlPending.get(dateStr);
+    if (!pending) {
+      pending = resolveThreadUrl(dateStr);
+      threadUrlPending.set(dateStr, pending);
+      pending.then(function (result) {
+        if (result.cache) threadUrlCache.set(dateStr, result.href);
+        threadUrlPending.delete(dateStr);
+      });
+    }
+
+    pending.then(function (result) {
+      if (requestId !== discordLinkRequestId) return;
+      if (currentView !== 'challenge') return;
+      if (readDateParam() !== dateStr) return;
+      setDiscordLink(result.href);
+    });
   }
 
   // All values below come from the RPC response and are written with
@@ -1182,6 +1291,7 @@
     els.challengeView.classList.toggle('day-completed', isCompleted);
 
     updateCalendar(today, shown);
+    updateDiscordLink(shown);
 
     // Content
     if (state.loadError) {
@@ -1460,6 +1570,7 @@
     try { window.history.scrollRestoration = 'manual'; } catch (e) {}
   }
   buildCalendar();
+  setDiscordLink(getForumFallbackUrl());
   setSession(readSession());
   render();
   if (currentView === 'calendar') hubScrollY = window.scrollY || 0;
