@@ -208,12 +208,22 @@
     flex: 0 0 auto;
     padding: 4px 10px;
     border-radius: 999px;
-    background: #e2e8f0;
-    color: var(--text);
+    background: #fef08a;
+    color: #713f12;
     font-size: 0.78rem;
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1.4;
     white-space: nowrap;
+  }
+
+  .dashboard-score-pill.is-orange {
+    background: #fdba74;
+    color: #7c2d12;
+  }
+
+  .dashboard-score-pill.is-red {
+    background: #fca5a5;
+    color: #7f1d1d;
   }
 
   .partner-card {
@@ -1046,7 +1056,14 @@
     const userName = String(user.full_name || '').trim() ||
       String(user.username || '').trim() || 'Participant';
     els.dashboardWelcome.textContent = userName;
-    els.dashboardScore.textContent = count + (count === 1 ? ' day' : ' days');
+
+    const fireCount = count >= 15 ? 3 : count >= 10 ? 2 : 1;
+    const fireTier = count >= 15 ? 'is-red' : count >= 10 ? 'is-orange' : 'is-yellow';
+    els.dashboardScore.textContent = count + (count === 1 ? ' day' : ' days') +
+      ' ' + '\uD83D\uDD25'.repeat(fireCount);
+    els.dashboardScore.classList.toggle('is-yellow', fireTier === 'is-yellow');
+    els.dashboardScore.classList.toggle('is-orange', fireTier === 'is-orange');
+    els.dashboardScore.classList.toggle('is-red', fireTier === 'is-red');
 
     if (partner && typeof partner === 'object') {
       const pName = String(partner.full_name || '').trim() ||
