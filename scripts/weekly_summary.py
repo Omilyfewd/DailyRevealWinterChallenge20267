@@ -70,8 +70,7 @@ def main():
         f"📊 **Weekly Recap Time!!! ({start_date.strftime('%b %d')} – {end_date.strftime('%b %d')})**\n"
         f"• **Challenges completed this week:** {total_completions}\n"
         f"• **Active participants:** {unique_participants}\n\n"
-        f"We highkey cooked this week! Lets stay locked: "
-        f"https://omilyfewd.github.io/DailyRevealWinterChallenge20267/"
+        f"We highkey cooked this week! Congrats everyone!"
     )
 
     print(message)
