@@ -1,0 +1,37 @@
+name: Post Weekly Challenge Summary
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Preview message in logs without posting to Discord'
+        required: false
+        type: boolean
+        default: false
+      end_date:
+        description: 'Optional week end date (YYYY-MM-DD, defaults to today PST)'
+        required: false
+        type: string
+        default: ''
+
+jobs:
+  post-weekly-summary:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run weekly summary
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DISCORD_SUMMARY_CHANNEL_ID: ${{ secrets.DISCORD_SUMMARY_CHANNEL_ID }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          DRY_RUN: ${{ github.event.inputs.dry_run }}
+          END_DATE: ${{ github.event.inputs.end_date }}
+        run: python3 scripts/weekly_summary.py
